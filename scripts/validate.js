@@ -134,9 +134,12 @@ for (const item of iconThemes) {
   }
   for (const [folderName, definitionKey] of Object.entries(theme.folderNames || {})) {
     assert(theme.iconDefinitions[definitionKey], "Unknown folder icon definition for " + folderName + ": " + definitionKey);
-    const openKey = definitionKey + "_open";
-    if (theme.iconDefinitions[openKey]) {
-      assert(theme.folderNamesExpanded?.[folderName] === openKey, "Expanded-folder mapping missing or inconsistent for " + folderName);
+    const mappedOpenKey = theme.folderNamesExpanded?.[folderName];
+    const conventionalOpenKey = definitionKey + "_open";
+    if (mappedOpenKey) {
+      assert(theme.iconDefinitions[mappedOpenKey], "Unknown expanded-folder icon definition for " + folderName + ": " + mappedOpenKey);
+    } else if (theme.iconDefinitions[conventionalOpenKey]) {
+      throw new Error("Expanded-folder mapping missing for " + folderName + ": " + conventionalOpenKey);
     }
   }
   for (const [folderName, definitionKey] of Object.entries(theme.folderNamesExpanded || {})) {
