@@ -1,6 +1,6 @@
 # IRIQODE
 
-**A spectral dark theme for Visual Studio Code.**
+**A layered dark and light theme system for Visual Studio Code.**
 
 IRIQODE explores futuristic surrealism, iridescent color, and dark digital minimalism. Its visual identity is built around a quiet near-black workspace, a layered interface, and a carefully organized spectral syntax palette.
 
@@ -37,14 +37,19 @@ The theme should feel atmospheric and expressive without becoming cyberpunk, mec
 
 | Role | Color | Hex |
 |---|---|---|
-| Editor background | Deep near-black | `#090B10` |
-| Sidebar / base surface | Dark charcoal | `#11151D` |
-| Elevated surface | Raised charcoal | `#171C26` |
-| Borders / separators | Muted dark slate | `#252936` |
-| Selection | Muted violet-blue | `#30344A` |
-| Primary foreground | Soft white | `#E8EAF0` |
+| Dark editor / terminal canvas | Neutral black | `#121111` |
+| Dark navigation / sidebar / raised controls | Neutral black | `#181818` |
+| Dark activity rail / title bar | Neutral black | `#131211` |
+| Dark panels / tabs / secondary surfaces | Neutral black | `#141414` |
+| Dark separators / neutral UI foreground | White with restrained alpha | `#FCFCFC` |
+| Light editor canvas | Soft neutral off-white | `#ECEBE7` |
+| Light navigation | Neutral off-white | `#E6E5E0` |
+| Light panels | Neutral off-white | `#E6E5E0` |
+| Light raised surfaces | Soft white | `#F1F0EC` |
+| Light separators | Neutral gray | `#C2C1BA` |
+| Light popup / input borders | Stronger neutral gray | `#B5B4AD` |
 
-The interface uses a **layered dark** model: the editor is the deepest surface; sidebars, tabs, panels, and menus become progressively lighter.
+The dark interface separates the editor (`#121111`), activity rail/title bar (`#131211`), panels/tabs (`#141414`), and navigation/raised controls (`#181818`). White separators use alpha to define edges without turning the interface into a grid of bright lines. The light interface uses `#ECEBE7`, `#E6E5E0`, and `#F1F0EC` to avoid a pure-white canvas. Primary text remains dark, selections use dark text on muted surfaces, and popup/control borders are stronger than passive separators.
 
 ### 2.2 Spectral palette
 
@@ -58,7 +63,7 @@ The interface uses a **layered dark** model: the editor is the deepest surface; 
 | Blue | Electric blue | `#73AFFF` |
 | Cyan | Spectral cyan | `#64D3DB` |
 
-The spectrum should feel fluid and balanced. No single hue should dominate the entire theme.
+The same spectral token palette is used by both color themes. The light theme deliberately inherits the exact same TextMate and semantic-token maps; only workbench colors differ.
 
 ### 2.3 Supporting syntax colors
 
@@ -134,10 +139,9 @@ Additional languages can be added after the core palette and token hierarchy are
 
 ### 4.1 Surface hierarchy
 
-1. **Editor:** deepest near-black surface (`#090B10`).
-2. **Sidebar and base panels:** dark charcoal (`#11151D`).
-3. **Tabs, menus, and elevated panels:** raised charcoal (`#171C26`).
-4. **Borders and separators:** subtle slate (`#252936`).
+**Dark:** editor/terminal `#121111`; activity rail/title bar `#131211`; panels/tabs `#141414`; sidebar, status bar, menus and elevated widgets `#181818`; neutral text/icons `#FCFCFC`; separators are white with alpha.
+
+**Light:** editor `#FCFCFC`; sidebar/navigation `#F4F4F2`; panels `#F6F6F4`; menus/widgets `#FFFFFF`; primary text `#181818`; separators `#D9D9D5`.
 
 Avoid unnecessary outlines. Use surface contrast and restrained separators to establish hierarchy.
 
@@ -178,8 +182,10 @@ Before copying assets, inspect the source repository and confirm applicable lice
 - Sharp geometric construction and crisp silhouettes.
 - Recognizable file-type identities; do not replace familiar symbols merely to make them look futuristic.
 - Spectral accents applied consistently and selectively.
-- Folder bodies may use the active icon variant's accent color.
-- Embedded folder sub-icons retain their multicolor artwork.
+- Full Color retains the multicolor file glyphs and purposeful folder colors.
+- Dark Monochrome converts file and folder artwork to `#FCFCFC`.
+- Light Monochrome converts file and folder artwork to `#181818`.
+- Both monochrome variants preserve the same geometry, mappings, masks, and open/closed states.
 - Keep product icons recognizable and visually coherent.
 - Avoid unnecessary gradients, glow, and ornamental details.
 - Icons must remain legible at their actual VS Code display sizes.
@@ -274,4 +280,4 @@ This repository currently contains the design plan only. Implementation begins a
 **Platform:** Visual Studio Code  
 **Category:** Dark color theme and icon theme  
 **Design direction:** Futuristic surrealism · Iridescent spectral color · Layered dark minimalism  
-**Status:** Planning complete; implementation pending
+**Status:** Dark theme, light theme, and three file/folder icon variants implemented; visual review ongoing

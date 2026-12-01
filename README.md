@@ -2,14 +2,14 @@
 
 # I R I Q O D E
 
-**A spectral dark theme for Visual Studio Code.**
+**A layered dark and light theme system for Visual Studio Code.**
 
 The supplied iridescent IRIQODE artwork is now the official extension icon.
 
-Futuristic surrealism · Iridescent color · Dark digital minimalism
+Neutral black · White surfaces · Spectral syntax
 
 [![Validate](https://github.com/icrmahin/IRIQODE/actions/workflows/validate.yml/badge.svg)](https://github.com/icrmahin/IRIQODE/actions/workflows/validate.yml)
-![Version](https://img.shields.io/badge/version-0.1.0-9294F5?style=flat)
+![Version](https://img.shields.io/badge/version-0.3.0-9294F5?style=flat)
 ![Status](https://img.shields.io/badge/status-in%20development-E995B9?style=flat)
 ![VS Code](https://img.shields.io/badge/VS%20Code-1.85%2B-73AFFF?style=flat)
 
@@ -17,35 +17,47 @@ Futuristic surrealism · Iridescent color · Dark digital minimalism
 
 ---
 
-IRIQODE is an expressive dark workspace built around a deep near-black foundation and a controlled spectral syntax system. Its color language moves from coral and rose through violet, indigo, electric blue, and cyan—without sacrificing code readability.
+IRIQODE pairs a layered neutral-black workspace with a clean neutral-light theme. Both share the same spectral syntax system; the workbench palettes remain independent.
 
-> **Current state:** The color theme has been tested in VS Code. Nacre's file/folder and product icon themes are integrated as independently selectable contributions.
+> **Current state:** IRIQODE Dark has been visually tested in VS Code. IRIQODE Light and its matching monochrome icon variant are included for testing. Product icons remain unchanged.
 
 ## The visual system
 
 | Foundation | Spectrum |
 |:--|:--|
-| <code>#090B10</code> Editor | <code>#FF806B</code> Coral |
-| <code>#11151D</code> Base surface | <code>#E995B9</code> Pink |
-| <code>#171C26</code> Elevated surface | <code>#C18BDF</code> Violet |
-| <code>#252936</code> Borders | <code>#9294F5</code> Indigo |
-| <code>#E8EAF0</code> Foreground | <code>#73AFFF</code> Blue · <code>#64D3DB</code> Cyan |
+| Dark editor / terminal | <code>#121111</code> |
+| Dark navigation / sidebar | <code>#181818</code> |
+| Dark activity rail / title bar | <code>#131211</code> |
+| Dark panels / tabs | <code>#141414</code> |
+| Dark separators / neutral UI | <code>#FCFCFC</code> (alpha layered) |
+| Light editor | <code>#ECEBE7</code> |
+| Light navigation | <code>#E6E5E0</code> |
+| Light panels / secondary surfaces | <code>#E6E5E0</code> |
+| Light popups / elevated controls | <code>#F1F0EC</code> |
 
-The editor stays quiet. Spectral color carries semantic meaning across variables, parameters, properties, constants, functions, types, and language syntax.
+The dark workbench uses four near-black surface levels instead of one continuous black plane. The light workbench uses neutral whites and grays. Spectral syntax mappings are identical in both.
 
 **Read the complete [Visual System](docs/VISUAL-SYSTEM.md)** for the palette, token mapping, workbench specification, icon principles, and acceptance criteria.
 
 ## Icon themes
 
-IRIQODE includes two independently selectable icon themes sourced from Nacre:
+- **IRIQODE Dark** — neutral-black workbench with layered surfaces.
+- **IRIQODE Light** — neutral-white workbench with restrained gray surfaces.
 
-- **IRIQODE File Icons** — Nacre's file glyphs and folder artwork, with restrained spectral folder-body colors assigned by purpose (source, components, assets, documentation, tests, configuration, data, and infrastructure). Embedded folder symbols and all file glyphs retain their original colors.
-- **IRIQODE Product Icons** — the 171 product glyphs and their bundled WOFF2 font.
+IRIQODE includes three selectable file/folder icon themes and one unchanged product icon theme, sourced from Nacre. The Full Color set uses portable sRGB artwork and folder colors tuned to remain visible on both workbench backgrounds:
+
+- **IRIQODE File Icons — Full Color** — the existing file glyphs and purpose-colored folder bodies; embedded folder symbols retain their original multicolor artwork.
+- **IRIQODE File Icons — Dark Monochrome** — the same file/folder mappings and silhouettes in `#FCFCFC`, for dark workbenches.
+- **IRIQODE File Icons — Light Monochrome** — the same file/folder mappings and silhouettes in `#181818`, for light workbenches.
+- **IRIQODE Product Icons** — unchanged product glyphs and bundled WOFF2 font.
 
 Activate them from the Command Palette:
 
-- `Preferences: File Icon Theme` → **IRIQODE File Icons**
-- `Preferences: Product Icon Theme` → **IRIQODE Product Icons**
+- `Preferences: Color Theme` → **IRIQODE Dark** or **IRIQODE Light**.
+- `Preferences: File Icon Theme` → choose **Full Color**, **Dark Monochrome**, or **Light Monochrome**.
+- `Preferences: Product Icon Theme` → **IRIQODE Product Icons** (unchanged).
+
+Pair **IRIQODE Dark** with Full Color or Dark Monochrome; pair **IRIQODE Light** with Full Color or Light Monochrome. VS Code keeps color and file icon themes independently selectable.
 
 The Nacre source is pinned as a Git submodule. The release workflow stages the icon assets into the VSIX; Nacre itself is never modified.
 
