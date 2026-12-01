@@ -69,8 +69,8 @@ assert(darkTheme.colors?.["button.hoverBackground"] !== darkTheme.colors?.["butt
 assert(darkTheme.colors?.["statusBarItem.hoverBackground"] !== darkTheme.colors?.["statusBar.background"], "Dark status-bar hover state must be visible.");
 assert(darkTheme.colors?.["tab.hoverBackground"] !== darkTheme.colors?.["tab.activeBackground"], "Dark tab hover state must be visible.");
 assert(lightTheme.type === "light", "IRIQODE Light must be a light theme.");
-assert(lightTheme.colors?.["editor.background"] === "#ECEBE7", "Light editor must use the softer off-white canvas.");
-assert(lightTheme.colors?.["sideBar.background"] === "#E6E5E0", "Light sidebar must use a layered neutral surface.");
+assert(lightTheme.colors?.["editor.background"] === "#E9E8E2", "Light editor must use the softer off-white canvas.");
+assert(lightTheme.colors?.["sideBar.background"] === "#E1E0DA", "Light sidebar must use a layered neutral surface.");
 assert(lightTheme.colors?.["terminal.foreground"] === "#292925", "Light terminal foreground must be dark.");
 assert(lightTheme.colors?.["list.activeSelectionForeground"] === "#292925", "Light list selection text must be dark.");
 assert(lightTheme.colors?.["sideBarSectionHeader.foreground"] === "#3D3C37", "Light section-header text must be dark.");
