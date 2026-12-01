@@ -138,8 +138,10 @@ const folderShellColor = (theme, themePath, definitionKey) => {
   const absolute = path.resolve(path.dirname(path.join(root, themePath)), definition.iconPath);
   assert(absolute.startsWith(root + path.sep) && fs.existsSync(absolute), "Missing folder SVG for " + definitionKey + " in " + theme.name);
   const svg = fs.readFileSync(absolute, "utf8");
-  const firstPath = svg.match(/<path\b[^>]*>/i);
-  const fill = firstPath?.[0].match(/\bfill=["'](#[0-9a-f]{6})["']/i);
+  const paths = [...svg.matchAll(/<path\b[^>]*>/gi)];
+  const isNacreOpen = /folder_nacre_open\.accent\.white\.svg$/i.test(path.basename(absolute));
+  const shellPath = paths[isNacreOpen ? 1 : 0];
+  const fill = shellPath?.[0].match(/\bfill=["'](#[0-9a-f]{6})["']/i);
   assert(fill, "Folder SVG has no explicit shell fill: " + definitionKey + " in " + theme.name);
   return fill[1].toUpperCase();
 };
@@ -216,9 +218,11 @@ const folderBodyColors = new Set();
 let openFolderCount = 0;
 for (const svgPath of fullFolderSvgs) {
   const svg = fs.readFileSync(svgPath, "utf8");
-  const firstPath = svg.match(/<path\b[^>]*>/i);
-  assert(firstPath, "Folder artwork has no body path: " + path.relative(root, svgPath));
-  const fill = firstPath[0].match(/\bfill=["'](#[0-9a-f]{6})["']/i);
+  const paths = [...svg.matchAll(/<path\b[^>]*>/gi)];
+  assert(paths.length > 0, "Folder artwork has no body path: " + path.relative(root, svgPath));
+  const isNacreOpen = /folder_nacre_open\.accent\.white\.svg$/i.test(svgPath);
+  const shellPath = paths[isNacreOpen ? 1 : 0];
+  const fill = shellPath?.[0].match(/\bfill=["'](#[0-9a-f]{6})["']/i);
   assert(fill, "Folder body has no explicit color: " + path.relative(root, svgPath));
   folderBodyColors.add(fill[1].toUpperCase());
   if (/open\.accent\.white\.svg$/i.test(svgPath)) {

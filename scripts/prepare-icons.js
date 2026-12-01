@@ -141,15 +141,21 @@ function semanticFolderColor(filename) {
   for (const entry of folderPurposeColors) if (entry.match.test(name)) return entry.color;
   return "#6D7877";
 }
-function recolorFolderBody(svg, color) {
-  const firstPath = svg.match(/<path\b[^>]*>/i);
-  if (!firstPath) return svg;
-  const tag = firstPath[0];
+function recolorFolderBody(svg, color, filename) {
+  const paths = [...svg.matchAll(/<path\b[^>]*>/gi)];
+  if (!paths.length) return svg;
+
+  // Nacre's "folder_nacre_open" puts its white star mark first and the folder
+  // shell second. All other generated folder SVGs use the shell as the first path.
+  const isNacreOpen = /folder_nacre_open\.accent\.white\.svg$/i.test(filename || "");
+  const match = paths[isNacreOpen ? 1 : 0];
+  if (!match) throw new Error("Could not locate folder shell path: " + filename);
+  const tag = match[0];
   let updated;
   if (/\bfill\s*=/.test(tag)) updated = tag.replace(/\bfill\s*=\s*(["']).*?\1/i, 'fill="' + color + '"');
   else if (/\/>$/.test(tag)) updated = tag.replace(/\/>$/, ' fill="' + color + '"/>');
   else updated = tag.replace(/>$/, ' fill="' + color + '">');
-  return svg.replace(tag, updated);
+  return svg.slice(0, match.index) + updated + svg.slice(match.index + tag.length);
 }
 function applySemanticFolderColors(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
@@ -159,7 +165,7 @@ function applySemanticFolderColors(directory) {
     } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".svg")) {
       let svg = normalizeDisplayP3(fs.readFileSync(target, "utf8"));
       // Keep white inset marks white; they sit on the colored folder shell, not on the workspace.
-      svg = recolorFolderBody(svg, semanticFolderColor(entry.name));
+      svg = recolorFolderBody(svg, semanticFolderColor(entry.name), entry.name);
       fs.writeFileSync(target, svg);
     }
   }
