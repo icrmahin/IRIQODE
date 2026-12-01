@@ -17,7 +17,7 @@ Futuristic surrealism · Iridescent color · Dark digital minimalism
 
 ---
 
-IRIQODE is an expressive dark workspace built around a deep near-black foundation and a controlled spectral syntax system. Its color language moves from coral and rose through violet, indigo, electric blue, and cyan—without sacrificing code readability.
+IRIQODE is an expressive dark workspace built on neutral black surfaces with a consistent white UI frame. The existing spectral syntax system remains unchanged.
 
 > **Current state:** The color theme has been tested in VS Code. Nacre's file/folder and product icon themes are integrated as independently selectable contributions.
 
@@ -25,11 +25,9 @@ IRIQODE is an expressive dark workspace built around a deep near-black foundatio
 
 | Foundation | Spectrum |
 |:--|:--|
-| <code>#090B10</code> Editor | <code>#FF806B</code> Coral |
-| <code>#11151D</code> Base surface | <code>#E995B9</code> Pink |
-| <code>#171C26</code> Elevated surface | <code>#C18BDF</code> Violet |
-| <code>#252936</code> Borders | <code>#9294F5</code> Indigo |
-| <code>#E8EAF0</code> Foreground | <code>#73AFFF</code> Blue · <code>#64D3DB</code> Cyan |
+| <code>#121111</code> Editor / terminal | <code>#FCFCFC</code> Borders and neutral UI |
+| <code>#131211</code> Base workbench | <code>#181818</code> Raised controls |
+| <code>#141414</code> Secondary surfaces | Spectral syntax remains unchanged |
 
 The editor stays quiet. Spectral color carries semantic meaning across variables, parameters, properties, constants, functions, types, and language syntax.
 
@@ -37,15 +35,16 @@ The editor stays quiet. Spectral color carries semantic meaning across variables
 
 ## Icon themes
 
-IRIQODE includes two independently selectable icon themes sourced from Nacre:
+IRIQODE includes two selectable file/folder icon themes and one unchanged product icon theme, sourced from Nacre:
 
-- **IRIQODE File Icons** — Nacre's file glyphs and folder artwork, with restrained spectral folder-body colors assigned by purpose (source, components, assets, documentation, tests, configuration, data, and infrastructure). Embedded folder symbols and all file glyphs retain their original colors.
-- **IRIQODE Product Icons** — the 171 product glyphs and their bundled WOFF2 font.
+- **IRIQODE File Icons — Full Color** — the existing file glyphs and purpose-colored folder bodies; embedded folder symbols retain their original multicolor artwork.
+- **IRIQODE File Icons — Monochrome** — the same file/folder mappings and silhouettes, with every visible icon color normalized to `#FCFCFC`.
+- **IRIQODE Product Icons** — unchanged product glyphs and bundled WOFF2 font.
 
 Activate them from the Command Palette:
 
-- `Preferences: File Icon Theme` → **IRIQODE File Icons**
-- `Preferences: Product Icon Theme` → **IRIQODE Product Icons**
+- `Preferences: File Icon Theme` → choose **IRIQODE File Icons — Full Color** or **IRIQODE File Icons — Monochrome**.
+- `Preferences: Product Icon Theme` → **IRIQODE Product Icons** (unchanged).
 
 The Nacre source is pinned as a Git submodule. The release workflow stages the icon assets into the VSIX; Nacre itself is never modified.
 

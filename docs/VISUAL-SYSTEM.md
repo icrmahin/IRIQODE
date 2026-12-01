@@ -37,12 +37,11 @@ The theme should feel atmospheric and expressive without becoming cyberpunk, mec
 
 | Role | Color | Hex |
 |---|---|---|
-| Editor background | Deep near-black | `#090B10` |
-| Sidebar / base surface | Dark charcoal | `#11151D` |
-| Elevated surface | Raised charcoal | `#171C26` |
-| Borders / separators | Muted dark slate | `#252936` |
-| Selection | Muted violet-blue | `#30344A` |
-| Primary foreground | Soft white | `#E8EAF0` |
+| Editor / terminal canvas | Neutral black | `#121111` |
+| Sidebar / base workbench | Neutral black | `#131211` |
+| Secondary surfaces | Neutral black | `#141414` |
+| Raised controls / overlays | Neutral black | `#181818` |
+| Borders / separators / neutral UI foreground | Pure white | `#FCFCFC` |
 
 The interface uses a **layered dark** model: the editor is the deepest surface; sidebars, tabs, panels, and menus become progressively lighter.
 
@@ -134,10 +133,11 @@ Additional languages can be added after the core palette and token hierarchy are
 
 ### 4.1 Surface hierarchy
 
-1. **Editor:** deepest near-black surface (`#090B10`).
-2. **Sidebar and base panels:** dark charcoal (`#11151D`).
-3. **Tabs, menus, and elevated panels:** raised charcoal (`#171C26`).
-4. **Borders and separators:** subtle slate (`#252936`).
+1. **Editor and terminal:** `#121111`.
+2. **Sidebar, activity bar, and base panels:** `#131211`.
+3. **Secondary surfaces and selection layers:** `#141414`.
+4. **Menus, inputs, widgets, and raised controls:** `#181818`.
+5. **Borders, separators, icons, and neutral UI foregrounds:** `#FCFCFC`.
 
 Avoid unnecessary outlines. Use surface contrast and restrained separators to establish hierarchy.
 

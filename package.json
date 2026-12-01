@@ -2,7 +2,7 @@
   "name": "iriqode",
   "displayName": "IRIQODE",
   "description": "A spectral dark theme for Visual Studio Code.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "icrmahin",
   "license": "UNLICENSED",
   "engines": {
@@ -40,8 +40,13 @@
     "iconThemes": [
       {
         "id": "iriqode-file-icons",
-        "label": "IRIQODE File Icons",
+        "label": "IRIQODE File Icons — Full Color",
         "path": "./themes/iriqode-file-icons.json"
+      },
+      {
+        "id": "iriqode-file-icons-monochrome",
+        "label": "IRIQODE File Icons — Monochrome",
+        "path": "./themes/iriqode-file-icons-monochrome.json"
       }
     ],
     "productIconThemes": [

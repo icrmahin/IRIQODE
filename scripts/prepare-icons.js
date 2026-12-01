@@ -3,48 +3,74 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
+const MONO = "#FCFCFC";
 
 const iconSource = path.join(root, "assets/iriqode-icon.png.base64");
 const iconTarget = path.join(root, "assets/iriqode-icon.png");
-if (!fs.existsSync(iconSource)) {
-  throw new Error("The supplied IRIQODE extension icon source is missing.");
-}
+if (!fs.existsSync(iconSource)) throw new Error("The supplied IRIQODE extension icon source is missing.");
 const iconBase64 = fs.readFileSync(iconSource, "utf8").replace(/\s+/g, "");
 const iconPng = Buffer.from(iconBase64, "base64");
-if (iconPng.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
-  throw new Error("The supplied IRIQODE extension icon is not a valid PNG.");
-}
-if (iconPng.readUInt32BE(16) < 128 || iconPng.readUInt32BE(20) < 128) {
-  throw new Error("The IRIQODE extension icon must be at least 128x128 pixels.");
-}
+if (iconPng.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") throw new Error("The supplied IRIQODE extension icon is not a valid PNG.");
+if (iconPng.readUInt32BE(16) < 128 || iconPng.readUInt32BE(20) < 128) throw new Error("The IRIQODE extension icon must be at least 128x128 pixels.");
 fs.writeFileSync(iconTarget, iconPng);
+
 const source = path.join(root, "vendor", "nacre-icons");
 const requireSource = (relative) => {
   const target = path.join(source, relative);
-  if (!fs.existsSync(target)) {
-    throw new Error("Nacre icon submodule is missing. Run: git submodule update --init --recursive");
-  }
+  if (!fs.existsSync(target)) throw new Error("Nacre icon submodule is missing. Run: git submodule update --init --recursive");
   return target;
 };
-
 const copyTree = (from, to) => {
+  fs.rmSync(to, { recursive: true, force: true });
   fs.mkdirSync(path.dirname(to), { recursive: true });
   fs.cpSync(from, to, { recursive: true, force: true });
 };
+function walkSvgFiles(directory) {
+  if (!fs.existsSync(directory)) throw new Error("Missing SVG directory: " + directory);
+  const output = [];
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const target = path.join(directory, entry.name);
+    if (entry.isDirectory()) output.push(...walkSvgFiles(target));
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith(".svg")) output.push(target);
+  }
+  return output;
+}
 
-// Run Nacre's own icon generator so IRIQODE receives the exact main icon
-// theme, including its neutral folder treatment—not a palette variant.
-execFileSync(
-  process.execPath,
-  [requireSource("scripts/build-icon-themes.mjs")],
-  { cwd: source, stdio: "inherit" }
-);
+// Recolor every actual SVG paint value while preserving geometry, transparency,
+// masks, opacity and paths. Brand marks become white, not simplified or replaced.
+function monochromeSvg(svg) {
+  let result = svg
+    .replace(/color\s*\(\s*display-p3[^)]*\)/gi, MONO)
+    .replace(/\b(?:rgba?|hsla?)\([^)]*\)/gi, MONO)
+    .replace(/#[0-9a-f]{3,8}\b/gi, MONO);
+
+  result = result.replace(
+    /\b(fill|stroke|stop-color|flood-color|lighting-color|color)\s*=\s*(["'])(.*?)\2/gi,
+    (match, property, quote, value) => {
+      if (/^\s*(none|url\()/i.test(value)) return match;
+      return property + "=" + quote + MONO + quote;
+    }
+  );
+  result = result.replace(
+    /(\b(?:fill|stroke|stop-color|flood-color|lighting-color|color)\s*:\s*)([^;}"']+)/gi,
+    (match, prefix, value) => (/^\s*(none|url\()/i.test(value) ? match : prefix + MONO)
+  );
+  return result;
+}
+function makeTreeMonochrome(directory) {
+  const files = walkSvgFiles(directory);
+  for (const file of files) fs.writeFileSync(file, monochromeSvg(fs.readFileSync(file, "utf8")));
+  return files.length;
+}
+
+// Build from the pinned Nacre source; the source repository and its files are untouched.
+execFileSync(process.execPath, [requireSource("scripts/build-icon-themes.mjs")], {
+  cwd: source,
+  stdio: "inherit"
+});
 
 copyTree(requireSource("icons/files"), path.join(root, "icons/files"));
-// Use Nacre original folder SVGs, not its neutralized main build, so embedded marks stay multicolor.
 copyTree(requireSource("icons/folders"), path.join(root, "icons/build/main/folders"));
-
-applySemanticFolderColors(path.join(root, "icons/build/main/folders"));
 
 const folderPurposeColors = [
   { match: /(^|[_\-.])(components|widgets|fragments|ui)([_\-.]|$)/, color: "#C18BDF" },
@@ -59,76 +85,67 @@ const folderPurposeColors = [
   { match: /(^|[_\-.])(package|packages|dependency|dependencies|node|vendor|third.party)([_\-.]|$)/, color: "#F39A86" },
   { match: /(^|[_\-.])(script|scripts|command|task|automation)([_\-.]|$)/, color: "#F2B879" },
   { match: /(^|[_\-.])(route|routes|router|navigation|api|server|backend|controller|middleware|service|provider|handler)([_\-.]|$)/, color: "#73AFFF" },
-  { match: /(^|[_\-.])(src|source|app|page|pages|web|client|frontend|module|modules|plugin|extension|function|class|code)([_\-.]|$)/, color: "#FF806B" },
+  { match: /(^|[_\-.])(src|source|app|page|pages|web|client|frontend|module|modules|plugin|extension|function|class|code)([_\-.]|$)/, color: "#FF806B" }
 ];
-
 function semanticFolderColor(filename) {
   const name = path.basename(filename, ".svg").toLowerCase().replace(/^folder[_-]/, "");
-  for (const entry of folderPurposeColors) {
-    if (entry.match.test(name)) return entry.color;
-  }
+  for (const entry of folderPurposeColors) if (entry.match.test(name)) return entry.color;
   return "#AEB6B5";
 }
-
 function recolorFolderBody(svg, color) {
-  // Nacre folder SVGs put the folder silhouette in the first path.
-  // Only that path is recolored; embedded task/language artwork remains intact.
   const firstPath = svg.match(/<path\b[^>]*>/i);
   if (!firstPath) return svg;
   const tag = firstPath[0];
   let updated;
-  if (/\bfill\s*=/.test(tag)) {
-    updated = tag.replace(/\bfill\s*=\s*(["']).*?\1/i, 'fill="' + color + '"');
-  } else if (/\/>$/.test(tag)) {
-    updated = tag.replace(/\/>$/, ' fill="' + color + '"/>');
-  } else {
-    updated = tag.replace(/>$/, ' fill="' + color + '">');
-  }
+  if (/\bfill\s*=/.test(tag)) updated = tag.replace(/\bfill\s*=\s*(["']).*?\1/i, 'fill="' + color + '"');
+  else if (/\/>$/.test(tag)) updated = tag.replace(/\/>$/, ' fill="' + color + '"/>');
+  else updated = tag.replace(/>$/, ' fill="' + color + '">');
   return svg.replace(tag, updated);
 }
-
 function applySemanticFolderColors(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const target = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      applySemanticFolderColors(target);
-    } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".svg")) {
-      const color = semanticFolderColor(entry.name);
-      const svg = fs.readFileSync(target, "utf8");
-      fs.writeFileSync(target, recolorFolderBody(svg, color));
+    if (entry.isDirectory()) applySemanticFolderColors(target);
+    else if (entry.isFile() && entry.name.toLowerCase().endsWith(".svg")) {
+      fs.writeFileSync(target, recolorFolderBody(fs.readFileSync(target, "utf8"), semanticFolderColor(entry.name)));
     }
   }
 }
 
-
-// Run only after the semantic palette and helper functions are initialized.
+// Full-color collection: original file glyphs and IRIQODE's purpose-colored folder shells.
 applySemanticFolderColors(path.join(root, "icons/build/main/folders"));
 
+// Monochrome collection: separate source copies, recolored without modifying full-color assets.
+copyTree(requireSource("icons/files"), path.join(root, "icons/monochrome/files"));
+copyTree(requireSource("icons/folders"), path.join(root, "icons/build/monochrome/folders"));
+const monochromeFileCount = makeTreeMonochrome(path.join(root, "icons/monochrome/files"));
+const monochromeFolderCount = makeTreeMonochrome(path.join(root, "icons/build/monochrome/folders"));
 
-const fileTheme = JSON.parse(
-  fs.readFileSync(requireSource("themes/nacre-main-file-icons.json"), "utf8")
-);
-fs.writeFileSync(
-  path.join(root, "themes/iriqode-file-icons.json"),
-  JSON.stringify(fileTheme, null, 2) + "\n"
-);
+const fullColorTheme = JSON.parse(fs.readFileSync(requireSource("themes/nacre-main-file-icons.json"), "utf8"));
+fullColorTheme.name = "IRIQODE File Icons — Full Color";
+fs.writeFileSync(path.join(root, "themes/iriqode-file-icons.json"), JSON.stringify(fullColorTheme, null, 2) + "\n");
 
-const productTheme = JSON.parse(
-  fs.readFileSync(requireSource("themes/nacre-product-icons.json"), "utf8")
-);
+const monochromeTheme = JSON.parse(JSON.stringify(fullColorTheme));
+monochromeTheme.name = "IRIQODE File Icons — Monochrome";
+for (const definition of Object.values(monochromeTheme.iconDefinitions || {})) {
+  if (!definition.iconPath) continue;
+  definition.iconPath = definition.iconPath
+    .replace("../icons/files/", "../icons/monochrome/files/")
+    .replace("../icons/build/main/folders/", "../icons/build/monochrome/folders/");
+}
+fs.writeFileSync(path.join(root, "themes/iriqode-file-icons-monochrome.json"), JSON.stringify(monochromeTheme, null, 2) + "\n");
+
+// Product icons, product mappings and font are deliberately unchanged.
+const productTheme = JSON.parse(fs.readFileSync(requireSource("themes/nacre-product-icons.json"), "utf8"));
 productTheme.fonts[0].id = "iriqode-ui-icons";
 productTheme.fonts[0].src[0].path = "../assets/fonts/iriqode-ui-icons.woff2";
 for (const definition of Object.values(productTheme.iconDefinitions || {})) {
   if (definition.fontId) definition.fontId = "iriqode-ui-icons";
 }
 fs.mkdirSync(path.join(root, "assets/fonts"), { recursive: true });
-fs.copyFileSync(
-  requireSource("themes/nacre-ui-icons.woff2"),
-  path.join(root, "assets/fonts/iriqode-ui-icons.woff2")
-);
-fs.writeFileSync(
-  path.join(root, "themes/iriqode-product-icons.json"),
-  JSON.stringify(productTheme, null, 2) + "\n"
-);
+fs.copyFileSync(requireSource("themes/nacre-ui-icons.woff2"), path.join(root, "assets/fonts/iriqode-ui-icons.woff2"));
+fs.writeFileSync(path.join(root, "themes/iriqode-product-icons.json"), JSON.stringify(productTheme, null, 2) + "\n");
 
-console.log("Prepared the Nacre main file/folder theme and product icons for IRIQODE.");
+console.log("Prepared Full Color and Monochrome file/folder themes (" + monochromeFileCount +
+  " monochrome file SVGs, " + monochromeFolderCount +
+  " monochrome folder SVGs). Product icons unchanged.");

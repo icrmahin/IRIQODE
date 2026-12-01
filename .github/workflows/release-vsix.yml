@@ -2,6 +2,9 @@ name: Build IRIQODE VSIX
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feat/neutral-black-ui-and-monochrome-file-icons
 
 permissions:
   contents: read
