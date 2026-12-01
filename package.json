@@ -1,8 +1,8 @@
 {
   "name": "iriqode",
   "displayName": "IRIQODE",
-  "description": "A spectral dark theme for Visual Studio Code.",
-  "version": "0.2.0",
+  "description": "A spectral dark and light theme system for Visual Studio Code.",
+  "version": "0.3.0",
   "publisher": "icrmahin",
   "license": "UNLICENSED",
   "engines": {
@@ -32,9 +32,14 @@
   "contributes": {
     "themes": [
       {
-        "label": "IRIQODE",
+        "label": "IRIQODE Dark",
         "uiTheme": "vs-dark",
         "path": "./themes/iriqode-color-theme.json"
+      },
+      {
+        "label": "IRIQODE Light",
+        "uiTheme": "vs",
+        "path": "./themes/iriqode-light-color-theme.json"
       }
     ],
     "iconThemes": [
@@ -45,8 +50,13 @@
       },
       {
         "id": "iriqode-file-icons-monochrome",
-        "label": "IRIQODE File Icons — Monochrome",
+        "label": "IRIQODE File Icons — Dark Monochrome",
         "path": "./themes/iriqode-file-icons-monochrome.json"
+      },
+      {
+        "id": "iriqode-file-icons-light",
+        "label": "IRIQODE File Icons — Light Monochrome",
+        "path": "./themes/iriqode-file-icons-light.json"
       }
     ],
     "productIconThemes": [

@@ -38,28 +38,28 @@ function walkSvgFiles(directory) {
 
 // Recolor every actual SVG paint value while preserving geometry, transparency,
 // masks, opacity and paths. Brand marks become white, not simplified or replaced.
-function monochromeSvg(svg) {
+function monochromeSvg(svg, color = MONO) {
   let result = svg
-    .replace(/color\s*\(\s*display-p3[^)]*\)/gi, MONO)
-    .replace(/\b(?:rgba?|hsla?)\([^)]*\)/gi, MONO)
-    .replace(/#[0-9a-f]{3,8}\b/gi, MONO);
+    .replace(/color\s*\(\s*display-p3[^)]*\)/gi, color)
+    .replace(/\b(?:rgba?|hsla?)\([^)]*\)/gi, color)
+    .replace(/#[0-9a-f]{3,8}\b/gi, color);
 
   result = result.replace(
     /\b(fill|stroke|stop-color|flood-color|lighting-color|color)\s*=\s*(["'])(.*?)\2/gi,
     (match, property, quote, value) => {
       if (/^\s*(none|url\()/i.test(value)) return match;
-      return property + "=" + quote + MONO + quote;
+      return property + "=" + quote + color + quote;
     }
   );
   result = result.replace(
     /(\b(?:fill|stroke|stop-color|flood-color|lighting-color|color)\s*:\s*)([^;}"']+)/gi,
-    (match, prefix, value) => (/^\s*(none|url\()/i.test(value) ? match : prefix + MONO)
+    (match, prefix, value) => (/^\s*(none|url\()/i.test(value) ? match : prefix + color)
   );
   return result;
 }
-function makeTreeMonochrome(directory) {
+function makeTreeMonochrome(directory, color = MONO) {
   const files = walkSvgFiles(directory);
-  for (const file of files) fs.writeFileSync(file, monochromeSvg(fs.readFileSync(file, "utf8")));
+  for (const file of files) fs.writeFileSync(file, monochromeSvg(fs.readFileSync(file, "utf8"), color));
   return files.length;
 }
 
@@ -115,26 +115,43 @@ function applySemanticFolderColors(directory) {
 // Full-color collection: original file glyphs and IRIQODE's purpose-colored folder shells.
 applySemanticFolderColors(path.join(root, "icons/build/main/folders"));
 
-// Monochrome collection: separate source copies, recolored without modifying full-color assets.
-copyTree(requireSource("icons/files"), path.join(root, "icons/monochrome/files"));
-copyTree(requireSource("icons/folders"), path.join(root, "icons/build/monochrome/folders"));
-const monochromeFileCount = makeTreeMonochrome(path.join(root, "icons/monochrome/files"));
-const monochromeFolderCount = makeTreeMonochrome(path.join(root, "icons/build/monochrome/folders"));
-
 const fullColorTheme = JSON.parse(fs.readFileSync(requireSource("themes/nacre-main-file-icons.json"), "utf8"));
 fullColorTheme.name = "IRIQODE File Icons — Full Color";
 fs.writeFileSync(path.join(root, "themes/iriqode-file-icons.json"), JSON.stringify(fullColorTheme, null, 2) + "\n");
 
-const monochromeTheme = JSON.parse(JSON.stringify(fullColorTheme));
-monochromeTheme.name = "IRIQODE File Icons — Monochrome";
-for (const definition of Object.values(monochromeTheme.iconDefinitions || {})) {
-  if (!definition.iconPath) continue;
-  definition.iconPath = definition.iconPath
-    .replace("../icons/files/", "../icons/monochrome/files/")
-    .replace("../icons/build/main/folders/", "../icons/build/monochrome/folders/");
-}
-fs.writeFileSync(path.join(root, "themes/iriqode-file-icons-monochrome.json"), JSON.stringify(monochromeTheme, null, 2) + "\n");
+// Separate monochrome sets: light glyphs on dark workbenches, dark glyphs on light workbenches.
+const monochromeVariants = [
+  {
+    color: "#FCFCFC",
+    label: "IRIQODE File Icons — Dark Monochrome",
+    fileRoot: "icons/monochrome-dark/files",
+    folderRoot: "icons/build/monochrome-dark/folders",
+    themePath: "themes/iriqode-file-icons-monochrome.json"
+  },
+  {
+    color: "#181818",
+    label: "IRIQODE File Icons — Light Monochrome",
+    fileRoot: "icons/monochrome-light/files",
+    folderRoot: "icons/build/monochrome-light/folders",
+    themePath: "themes/iriqode-file-icons-light.json"
+  }
+];
+for (const variant of monochromeVariants) {
+  copyTree(requireSource("icons/files"), path.join(root, variant.fileRoot));
+  copyTree(requireSource("icons/folders"), path.join(root, variant.folderRoot));
+  variant.fileCount = makeTreeMonochrome(path.join(root, variant.fileRoot), variant.color);
+  variant.folderCount = makeTreeMonochrome(path.join(root, variant.folderRoot), variant.color);
 
+  const variantTheme = JSON.parse(JSON.stringify(fullColorTheme));
+  variantTheme.name = variant.label;
+  for (const definition of Object.values(variantTheme.iconDefinitions || {})) {
+    if (!definition.iconPath) continue;
+    definition.iconPath = definition.iconPath
+      .replace("../icons/files/", "../" + variant.fileRoot + "/")
+      .replace("../icons/build/main/folders/", "../" + variant.folderRoot + "/");
+  }
+  fs.writeFileSync(path.join(root, variant.themePath), JSON.stringify(variantTheme, null, 2) + "\n");
+}
 // Product icons, product mappings and font are deliberately unchanged.
 const productTheme = JSON.parse(fs.readFileSync(requireSource("themes/nacre-product-icons.json"), "utf8"));
 productTheme.fonts[0].id = "iriqode-ui-icons";
@@ -146,6 +163,4 @@ fs.mkdirSync(path.join(root, "assets/fonts"), { recursive: true });
 fs.copyFileSync(requireSource("themes/nacre-ui-icons.woff2"), path.join(root, "assets/fonts/iriqode-ui-icons.woff2"));
 fs.writeFileSync(path.join(root, "themes/iriqode-product-icons.json"), JSON.stringify(productTheme, null, 2) + "\n");
 
-console.log("Prepared Full Color and Monochrome file/folder themes (" + monochromeFileCount +
-  " monochrome file SVGs, " + monochromeFolderCount +
-  " monochrome folder SVGs). Product icons unchanged.");
+console.log("Prepared Full Color, Dark Monochrome and Light Monochrome file/folder themes. Product icons unchanged.");

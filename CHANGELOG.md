@@ -2,6 +2,14 @@
 
 All notable project changes are documented here.
 
+## [0.3.0] — 2026-12-01
+
+- Added IRIQODE Light with a neutral white/gray workbench and matching light monochrome file/folder icons.
+- Added Dark Monochrome and Light Monochrome icon variants alongside Full Color.
+- Refined IRIQODE Dark into visibly layered editor, navigation, activity rail, panel, and raised-control surfaces.
+- Preserved the existing TextMate and semantic syntax maps across both color themes.
+- Kept the product icon theme unchanged.
+
 ## [0.2.0] — 2026-12-01
 
 - Replaced blue/purple-tinted workbench surfaces with a neutral black palette: `#121111`, `#131211`, `#141414`, and `#181818`.

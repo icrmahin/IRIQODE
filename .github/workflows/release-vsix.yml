@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - feat/neutral-black-ui-and-monochrome-file-icons
+      - feat/light-theme-and-layered-workbench
 
 permissions:
   contents: read
