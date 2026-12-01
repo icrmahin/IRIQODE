@@ -14,6 +14,9 @@ All notable project changes are documented here.
 - Repaired missing expanded-folder mappings for special test and SQL folders.
 - Softened the light workbench to neutral off-white surfaces and corrected popup, terminal, selected-row, and section-header text contrast.
 - Strengthened dark popup/separator borders and explicitly defined selected text colors.
+- Made dark list, completion, menu, tab, button and status-bar hover/selection states visibly distinct from their parent surfaces.
+- Kept original white inset marks in full-color open-folder icons; the earlier gray conversion erased contrast against the colored shell.
+- Added checks for matching closed/open folder shell colors and readable inset glyph contrast in all three icon variants.
 
 ## [0.2.0] — 2026-12-01
 

@@ -5,7 +5,6 @@ const { execFileSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const DARK_MONO = "#FCFCFC";
 const LIGHT_MONO = "#181818";
-const CROSS_SURFACE_GRAY = "#777777";
 
 const iconSource = path.join(root, "assets/iriqode-icon.png.base64");
 const iconTarget = path.join(root, "assets/iriqode-icon.png");
@@ -152,12 +151,6 @@ function recolorFolderBody(svg, color) {
   else updated = tag.replace(/>$/, ' fill="' + color + '">');
   return svg.replace(tag, updated);
 }
-function neutralizeOpenFolderWhite(svg, filename) {
-  if (!/open\.accent\.white\.svg$/i.test(filename)) return svg;
-  return svg
-    .replace(/(\b(?:fill|stroke)\s*=\s*["'])(?:#fff(?:fff)?|white)(["'])/gi, "$1" + CROSS_SURFACE_GRAY + "$2")
-    .replace(/(\b(?:fill|stroke)\s*:\s*)(?:#fff(?:fff)?|white)(?=[;}\s])/gi, "$1" + CROSS_SURFACE_GRAY);
-}
 function applySemanticFolderColors(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const target = path.join(directory, entry.name);
@@ -165,7 +158,7 @@ function applySemanticFolderColors(directory) {
       applySemanticFolderColors(target);
     } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".svg")) {
       let svg = normalizeDisplayP3(fs.readFileSync(target, "utf8"));
-      svg = neutralizeOpenFolderWhite(svg, entry.name);
+      // Keep white inset marks white; they sit on the colored folder shell, not on the workspace.
       svg = recolorFolderBody(svg, semanticFolderColor(entry.name));
       fs.writeFileSync(target, svg);
     }

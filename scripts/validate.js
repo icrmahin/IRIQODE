@@ -63,6 +63,11 @@ assert(darkTheme.colors?.["panel.background"] === "#141414", "Dark panel must us
 assert(darkTheme.colors?.["sideBar.border"] === "#FCFCFC3D", "Dark separators must have visible white-alpha contrast.");
 assert(darkTheme.colors?.["editor.selectionForeground"] === "#FCFCFC", "Dark editor selection text must be white.");
 assert(darkTheme.colors?.["editorSuggestWidget.selectedForeground"] === "#FCFCFC", "Dark completion selection text must be white.");
+assert(darkTheme.colors?.["list.activeSelectionBackground"] !== darkTheme.colors?.["sideBar.background"], "Dark active selection must be visible against the sidebar.");
+assert(darkTheme.colors?.["list.focusBackground"] !== darkTheme.colors?.["sideBar.background"], "Dark focused rows must be visible against the sidebar.");
+assert(darkTheme.colors?.["button.hoverBackground"] !== darkTheme.colors?.["button.background"], "Dark button hover state must be visible.");
+assert(darkTheme.colors?.["statusBarItem.hoverBackground"] !== darkTheme.colors?.["statusBar.background"], "Dark status-bar hover state must be visible.");
+assert(darkTheme.colors?.["tab.hoverBackground"] !== darkTheme.colors?.["tab.activeBackground"], "Dark tab hover state must be visible.");
 assert(lightTheme.type === "light", "IRIQODE Light must be a light theme.");
 assert(lightTheme.colors?.["editor.background"] === "#ECEBE7", "Light editor must use the softer off-white canvas.");
 assert(lightTheme.colors?.["sideBar.background"] === "#E6E5E0", "Light sidebar must use a layered neutral surface.");
@@ -72,7 +77,7 @@ assert(lightTheme.colors?.["sideBarSectionHeader.foreground"] === "#3D3C37", "Li
 assert(lightTheme.colors?.["sideBarTitle.foreground"] === "#292925", "Light sidebar title must be dark.");
 assert(lightTheme.colors?.["editorSuggestWidget.selectedForeground"] === "#292925", "Light completion selection text must be dark.");
 assert(lightTheme.colors?.["menu.selectionForeground"] === "#292925", "Light menu selection text must be dark.");
-assert(lightTheme.colors?.["sideBar.border"] === "#C2C1BA", "Light separators must use neutral gray.");
+assert(lightTheme.colors?.["sideBar.border"] === "#B7B6AE", "Light separators must use readable neutral gray.");
 
 assertReadable(darkTheme, [
   ["editor.foreground", "editor.background"],
@@ -82,6 +87,9 @@ assertReadable(darkTheme, [
   ["sideBarTitle.foreground", "sideBar.background"],
   ["list.activeSelectionForeground", "list.activeSelectionBackground"],
   ["list.inactiveSelectionForeground", "list.inactiveSelectionBackground"],
+  ["list.focusForeground", "list.focusBackground"],
+  ["editor.selectionForeground", "editor.selectionBackground"],
+  ["quickInputList.focusForeground", "quickInputList.focusBackground"],
   ["menu.foreground", "menu.background"],
   ["menu.selectionForeground", "menu.selectionBackground"],
   ["editorSuggestWidget.foreground", "editorSuggestWidget.background"],
@@ -97,6 +105,9 @@ assertReadable(darkTheme, [
 ], "IRIQODE Dark");
 assertReadable(lightTheme, [
   ["editor.foreground", "editor.background"],
+  ["list.focusForeground", "list.focusBackground"],
+  ["editor.selectionForeground", "editor.selectionBackground"],
+  ["quickInputList.focusForeground", "quickInputList.focusBackground"],
   ["terminal.foreground", "terminal.background"],
   ["sideBar.foreground", "sideBar.background"],
   ["sideBarSectionHeader.foreground", "sideBarSectionHeader.background"],
@@ -121,6 +132,18 @@ assertReadable(lightTheme, [
 assert(JSON.stringify(darkTheme.tokenColors) === JSON.stringify(lightTheme.tokenColors), "TextMate syntax mappings changed between themes.");
 assert(JSON.stringify(darkTheme.semanticTokenColors) === JSON.stringify(lightTheme.semanticTokenColors), "Semantic syntax mappings changed between themes.");
 
+const folderShellColor = (theme, themePath, definitionKey) => {
+  const definition = theme.iconDefinitions?.[definitionKey];
+  assert(definition?.iconPath, "Missing folder icon path for " + definitionKey + " in " + theme.name);
+  const absolute = path.resolve(path.dirname(path.join(root, themePath)), definition.iconPath);
+  assert(absolute.startsWith(root + path.sep) && fs.existsSync(absolute), "Missing folder SVG for " + definitionKey + " in " + theme.name);
+  const svg = fs.readFileSync(absolute, "utf8");
+  const firstPath = svg.match(/<path\b[^>]*>/i);
+  const fill = firstPath?.[0].match(/\bfill=["'](#[0-9a-f]{6})["']/i);
+  assert(fill, "Folder SVG has no explicit shell fill: " + definitionKey + " in " + theme.name);
+  return fill[1].toUpperCase();
+};
+
 const iconThemes = [
   { theme: fullFileTheme, path: "themes/iriqode-file-icons.json" },
   { theme: darkMonoTheme, path: "themes/iriqode-file-icons-monochrome.json" },
@@ -144,6 +167,19 @@ for (const item of iconThemes) {
   }
   for (const [folderName, definitionKey] of Object.entries(theme.folderNamesExpanded || {})) {
     assert(theme.iconDefinitions[definitionKey], "Unknown expanded-folder icon definition for " + folderName + ": " + definitionKey);
+  }
+  for (const [folderName, closedDefinition] of Object.entries(theme.folderNames || {})) {
+    const openDefinition = theme.folderNamesExpanded?.[folderName] || theme.folderExpanded;
+    assert(openDefinition && theme.iconDefinitions[openDefinition], "Expanded-folder fallback is missing for " + folderName + " in " + theme.name);
+    const closedShell = folderShellColor(theme, item.path, closedDefinition);
+    const openShell = folderShellColor(theme, item.path, openDefinition);
+    assert(closedShell === openShell, "Closed/open folder shell colors differ for " + folderName + " in " + theme.name + ": " + closedShell + " vs " + openShell);
+  }
+  for (const [closedKey, openKey, label] of [
+    ["folder", "folderExpanded", "default"],
+    ["rootFolder", "rootFolderExpanded", "root"]
+  ]) {
+    assert(folderShellColor(theme, item.path, theme[closedKey]) === folderShellColor(theme, item.path, theme[openKey]), label + " folder closed/open shell colors differ in " + theme.name);
   }
 }
 const mappingCount = Object.keys(fullFileTheme.iconDefinitions || {}).length;
@@ -187,7 +223,9 @@ for (const svgPath of fullFolderSvgs) {
   folderBodyColors.add(fill[1].toUpperCase());
   if (/open\.accent\.white\.svg$/i.test(svgPath)) {
     openFolderCount++;
-    assert(!/\b(?:fill|stroke)=["'](?:#fff(?:fff)?|white)["']/i.test(svg), "White open-folder artwork remains background-dependent: " + path.relative(root, svgPath));
+    const hasWhiteInset = /\b(?:fill|stroke)=["'](?:#fff(?:fff)?|white)["']/i.test(svg);
+    assert(hasWhiteInset, "Open-folder inset glyph must remain white on its colored shell: " + path.relative(root, svgPath));
+    assert(contrastRatio("#FFFFFF", fill[1]) >= 4.5, "Open-folder white glyph lacks contrast against its shell: " + path.relative(root, svgPath));
   }
 }
 assert(folderBodyColors.size >= 9, "Purpose-colored folder bodies are incomplete; found " + folderBodyColors.size + ".");
