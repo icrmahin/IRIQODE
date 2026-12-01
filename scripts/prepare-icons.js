@@ -3,7 +3,9 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
-const MONO = "#FCFCFC";
+const DARK_MONO = "#FCFCFC";
+const LIGHT_MONO = "#181818";
+const CROSS_SURFACE_GRAY = "#777777";
 
 const iconSource = path.join(root, "assets/iriqode-icon.png.base64");
 const iconTarget = path.join(root, "assets/iriqode-icon.png");
@@ -36,34 +38,79 @@ function walkSvgFiles(directory) {
   return output;
 }
 
-// Recolor every actual SVG paint value while preserving geometry, transparency,
-// masks, opacity and paths. Brand marks become white, not simplified or replaced.
-function monochromeSvg(svg, color = MONO) {
-  let result = svg
-    .replace(/color\s*\(\s*display-p3[^)]*\)/gi, color)
-    .replace(/\b(?:rgba?|hsla?)\([^)]*\)/gi, color)
-    .replace(/#[0-9a-f]{3,8}\b/gi, color);
+function decodeSrgb(value) {
+  return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+}
+function encodeSrgb(value) {
+  const clipped = Math.max(0, Math.min(1, value));
+  const encoded = clipped <= 0.0031308 ? clipped * 12.92 : 1.055 * Math.pow(clipped, 1 / 2.4) - 0.055;
+  return Math.max(0, Math.min(255, Math.round(encoded * 255)));
+}
+function parseCssChannel(value) {
+  return value.endsWith("%") ? parseFloat(value) / 100 : parseFloat(value);
+}
+function displayP3ToSrgb(match, redValue, greenValue, blueValue, alphaValue) {
+  const r = decodeSrgb(parseCssChannel(redValue));
+  const g = decodeSrgb(parseCssChannel(greenValue));
+  const b = decodeSrgb(parseCssChannel(blueValue));
 
+  const x = 0.4865709486482162 * r + 0.26566769316909306 * g + 0.1982172852343625 * b;
+  const y = 0.2289745640697488 * r + 0.6917385218365064 * g + 0.079286914093745 * b;
+  const z = 0.04511338185890264 * g + 1.043944368900976 * b;
+
+  const sr = 3.2409699419045226 * x - 1.537383177570094 * y - 0.498610760293 * z;
+  const sg = -0.96924363628087 * x + 1.87596750150772 * y + 0.041555057407 * z;
+  const sb = 0.05563007969699366 * x - 0.20397695888897 * y + 1.0569715142428786 * z;
+
+  let hex = "#" + [sr, sg, sb].map(v => encodeSrgb(v).toString(16).padStart(2, "0")).join("").toUpperCase();
+  if (alphaValue !== undefined) {
+    const alpha = Math.max(0, Math.min(1, parseCssChannel(alphaValue)));
+    if (alpha < 1) hex += Math.round(alpha * 255).toString(16).padStart(2, "0").toUpperCase();
+  }
+  return hex;
+}
+function normalizeDisplayP3(svg) {
+  return svg.replace(
+    /color\(\s*display-p3\s+([+-]?(?:\d*\.)?\d+%?)\s+([+-]?(?:\d*\.)?\d+%?)\s+([+-]?(?:\d*\.)?\d+%?)(?:\s*\/\s*([+-]?(?:\d*\.)?\d+%?))?\s*\)/gi,
+    displayP3ToSrgb
+  );
+}
+function normalizeSvgTree(directory) {
+  const files = walkSvgFiles(directory);
+  let converted = 0;
+  for (const file of files) {
+    const before = fs.readFileSync(file, "utf8");
+    const after = normalizeDisplayP3(before);
+    if (after !== before) converted++;
+    fs.writeFileSync(file, after);
+  }
+  return { files: files.length, converted };
+}
+
+function monochromeSvg(svg, color) {
+  let result = normalizeDisplayP3(svg);
   result = result.replace(
     /\b(fill|stroke|stop-color|flood-color|lighting-color|color)\s*=\s*(["'])(.*?)\2/gi,
     (match, property, quote, value) => {
-      if (/^\s*(none|url\()/i.test(value)) return match;
+      if (/^\s*(none|url\(|currentColor|context-fill|context-stroke)/i.test(value)) return match;
       return property + "=" + quote + color + quote;
     }
   );
   result = result.replace(
     /(\b(?:fill|stroke|stop-color|flood-color|lighting-color|color)\s*:\s*)([^;}"']+)/gi,
-    (match, prefix, value) => (/^\s*(none|url\()/i.test(value) ? match : prefix + color)
+    (match, prefix, value) => {
+      if (/^\s*(none|url\(|currentColor|context-fill|context-stroke)/i.test(value)) return match;
+      return prefix + color;
+    }
   );
   return result;
 }
-function makeTreeMonochrome(directory, color = MONO) {
+function makeTreeMonochrome(directory, color) {
   const files = walkSvgFiles(directory);
   for (const file of files) fs.writeFileSync(file, monochromeSvg(fs.readFileSync(file, "utf8"), color));
   return files.length;
 }
 
-// Build from the pinned Nacre source; the source repository and its files are untouched.
 execFileSync(process.execPath, [requireSource("scripts/build-icon-themes.mjs")], {
   cwd: source,
   stdio: "inherit"
@@ -72,25 +119,28 @@ execFileSync(process.execPath, [requireSource("scripts/build-icon-themes.mjs")],
 copyTree(requireSource("icons/files"), path.join(root, "icons/files"));
 copyTree(requireSource("icons/folders"), path.join(root, "icons/build/main/folders"));
 
+const fileColorConversion = normalizeSvgTree(path.join(root, "icons/files"));
+normalizeSvgTree(path.join(root, "icons/build/main/folders"));
+
 const folderPurposeColors = [
-  { match: /(^|[_\-.])(components|widgets|fragments|ui)([_\-.]|$)/, color: "#C18BDF" },
-  { match: /(^|[_\-.])(test|tests|jest|cypress|playwright|coverage|spec)([_\-.]|$)/, color: "#F2B879" },
-  { match: /(^|[_\-.])(docs|documentation|storybook|wiki)([_\-.]|$)/, color: "#E995B9" },
-  { match: /(^|[_\-.])(asset|assets|image|images|media|font|fonts|svg|static|public)([_\-.]|$)/, color: "#64D3DB" },
-  { match: /(^|[_\-.])(config|configs|setting|settings|env|vscode|idea|webpack|babel|eslint|prettier|lint)([_\-.]|$)/, color: "#9294F5" },
-  { match: /(^|[_\-.])(database|db|data|sql|prisma|migration)([_\-.]|$)/, color: "#73AFFF" },
-  { match: /(^|[_\-.])(git|github|gitlab|ci|workflow|workflows|docker|kubernetes|deploy|infra|cloud)([_\-.]|$)/, color: "#64D3DB" },
-  { match: /(^|[_\-.])(security|auth|permission|credential|key|secret)([_\-.]|$)/, color: "#A7D7A8" },
-  { match: /(^|[_\-.])(locale|locales|i18n|translation|language)([_\-.]|$)/, color: "#E995B9" },
-  { match: /(^|[_\-.])(package|packages|dependency|dependencies|node|vendor|third.party)([_\-.]|$)/, color: "#F39A86" },
-  { match: /(^|[_\-.])(script|scripts|command|task|automation)([_\-.]|$)/, color: "#F2B879" },
-  { match: /(^|[_\-.])(route|routes|router|navigation|api|server|backend|controller|middleware|service|provider|handler)([_\-.]|$)/, color: "#73AFFF" },
-  { match: /(^|[_\-.])(src|source|app|page|pages|web|client|frontend|module|modules|plugin|extension|function|class|code)([_\-.]|$)/, color: "#FF806B" }
+  { match: /(^|[_\-.])(components|widgets|fragments|ui)([_\-.]|$)/, color: "#A251CF" },
+  { match: /(^|[_\-.])(test|tests|jest|cypress|playwright|coverage|spec)([_\-.]|$)/, color: "#AE6311" },
+  { match: /(^|[_\-.])(docs|documentation|storybook|wiki)([_\-.]|$)/, color: "#D53479" },
+  { match: /(^|[_\-.])(asset|assets|image|images|media|font|fonts|svg|static|public)([_\-.]|$)/, color: "#208289" },
+  { match: /(^|[_\-.])(config|configs|setting|settings|env|vscode|idea|webpack|babel|eslint|prettier|lint)([_\-.]|$)/, color: "#6164F1" },
+  { match: /(^|[_\-.])(database|db|data|sql|prisma|migration)([_\-.]|$)/, color: "#006DFD" },
+  { match: /(^|[_\-.])(git|github|gitlab|ci|workflow|workflows|docker|kubernetes|deploy|infra|cloud)([_\-.]|$)/, color: "#208289" },
+  { match: /(^|[_\-.])(security|auth|permission|credential|key|secret)([_\-.]|$)/, color: "#3C853E" },
+  { match: /(^|[_\-.])(locale|locales|i18n|translation|language)([_\-.]|$)/, color: "#D53479" },
+  { match: /(^|[_\-.])(package|packages|dependency|dependencies|node|vendor|third.party)([_\-.]|$)/, color: "#DA3A16" },
+  { match: /(^|[_\-.])(script|scripts|command|task|automation)([_\-.]|$)/, color: "#AE6311" },
+  { match: /(^|[_\-.])(route|routes|router|navigation|api|server|backend|controller|middleware|service|provider|handler)([_\-.]|$)/, color: "#006DFD" },
+  { match: /(^|[_\-.])(src|source|app|page|pages|web|client|frontend|module|modules|plugin|extension|function|class|code)([_\-.]|$)/, color: "#E72100" }
 ];
 function semanticFolderColor(filename) {
   const name = path.basename(filename, ".svg").toLowerCase().replace(/^folder[_-]/, "");
   for (const entry of folderPurposeColors) if (entry.match.test(name)) return entry.color;
-  return "#AEB6B5";
+  return "#6D7877";
 }
 function recolorFolderBody(svg, color) {
   const firstPath = svg.match(/<path\b[^>]*>/i);
@@ -102,34 +152,49 @@ function recolorFolderBody(svg, color) {
   else updated = tag.replace(/>$/, ' fill="' + color + '">');
   return svg.replace(tag, updated);
 }
+function neutralizeOpenFolderWhite(svg, filename) {
+  if (!/open\.accent\.white\.svg$/i.test(filename)) return svg;
+  return svg
+    .replace(/(\b(?:fill|stroke)\s*=\s*["'])(?:#fff(?:fff)?|white)(["'])/gi, "$1" + CROSS_SURFACE_GRAY + "$2")
+    .replace(/(\b(?:fill|stroke)\s*:\s*)(?:#fff(?:fff)?|white)(?=[;}\s])/gi, "$1" + CROSS_SURFACE_GRAY);
+}
 function applySemanticFolderColors(directory) {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
     const target = path.join(directory, entry.name);
-    if (entry.isDirectory()) applySemanticFolderColors(target);
-    else if (entry.isFile() && entry.name.toLowerCase().endsWith(".svg")) {
-      fs.writeFileSync(target, recolorFolderBody(fs.readFileSync(target, "utf8"), semanticFolderColor(entry.name)));
+    if (entry.isDirectory()) {
+      applySemanticFolderColors(target);
+    } else if (entry.isFile() && entry.name.toLowerCase().endsWith(".svg")) {
+      let svg = normalizeDisplayP3(fs.readFileSync(target, "utf8"));
+      svg = neutralizeOpenFolderWhite(svg, entry.name);
+      svg = recolorFolderBody(svg, semanticFolderColor(entry.name));
+      fs.writeFileSync(target, svg);
     }
   }
 }
-
-// Full-color collection: original file glyphs and IRIQODE's purpose-colored folder shells.
 applySemanticFolderColors(path.join(root, "icons/build/main/folders"));
 
 const fullColorTheme = JSON.parse(fs.readFileSync(requireSource("themes/nacre-main-file-icons.json"), "utf8"));
 fullColorTheme.name = "IRIQODE File Icons — Full Color";
+fullColorTheme.folderNamesExpanded = fullColorTheme.folderNamesExpanded || {};
+for (const [folderName, definitionKey] of Object.entries(fullColorTheme.folderNames || {})) {
+  if (fullColorTheme.folderNamesExpanded[folderName]) continue;
+  const openDefinitionKey = definitionKey + "_open";
+  if (fullColorTheme.iconDefinitions && fullColorTheme.iconDefinitions[openDefinitionKey]) {
+    fullColorTheme.folderNamesExpanded[folderName] = openDefinitionKey;
+  }
+}
 fs.writeFileSync(path.join(root, "themes/iriqode-file-icons.json"), JSON.stringify(fullColorTheme, null, 2) + "\n");
 
-// Separate monochrome sets: light glyphs on dark workbenches, dark glyphs on light workbenches.
 const monochromeVariants = [
   {
-    color: "#FCFCFC",
+    color: DARK_MONO,
     label: "IRIQODE File Icons — Dark Monochrome",
     fileRoot: "icons/monochrome-dark/files",
     folderRoot: "icons/build/monochrome-dark/folders",
     themePath: "themes/iriqode-file-icons-monochrome.json"
   },
   {
-    color: "#181818",
+    color: LIGHT_MONO,
     label: "IRIQODE File Icons — Light Monochrome",
     fileRoot: "icons/monochrome-light/files",
     folderRoot: "icons/build/monochrome-light/folders",
@@ -152,7 +217,9 @@ for (const variant of monochromeVariants) {
   }
   fs.writeFileSync(path.join(root, variant.themePath), JSON.stringify(variantTheme, null, 2) + "\n");
 }
-// Product icons, product mappings and font are deliberately unchanged.
+
+// Product icon JSON, mappings and font remain generated from the same pinned source
+// and are intentionally not retinted or transformed.
 const productTheme = JSON.parse(fs.readFileSync(requireSource("themes/nacre-product-icons.json"), "utf8"));
 productTheme.fonts[0].id = "iriqode-ui-icons";
 productTheme.fonts[0].src[0].path = "../assets/fonts/iriqode-ui-icons.woff2";
@@ -163,4 +230,5 @@ fs.mkdirSync(path.join(root, "assets/fonts"), { recursive: true });
 fs.copyFileSync(requireSource("themes/nacre-ui-icons.woff2"), path.join(root, "assets/fonts/iriqode-ui-icons.woff2"));
 fs.writeFileSync(path.join(root, "themes/iriqode-product-icons.json"), JSON.stringify(productTheme, null, 2) + "\n");
 
-console.log("Prepared Full Color, Dark Monochrome and Light Monochrome file/folder themes. Product icons unchanged.");
+console.log("Prepared " + fileColorConversion.files + " full-color file SVGs; converted Display-P3 paint values in " +
+  fileColorConversion.converted + " files; generated three file/folder variants. Product icons unchanged.");

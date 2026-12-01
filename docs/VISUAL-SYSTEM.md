@@ -42,13 +42,14 @@ The theme should feel atmospheric and expressive without becoming cyberpunk, mec
 | Dark activity rail / title bar | Neutral black | `#131211` |
 | Dark panels / tabs / secondary surfaces | Neutral black | `#141414` |
 | Dark separators / neutral UI foreground | White with restrained alpha | `#FCFCFC` |
-| Light editor canvas | Neutral white | `#FCFCFC` |
-| Light navigation | Neutral off-white | `#F4F4F2` |
-| Light panels | Neutral off-white | `#F6F6F4` |
-| Light raised surfaces | White | `#FFFFFF` |
-| Light separators | Neutral gray | `#D9D9D5` |
+| Light editor canvas | Soft neutral off-white | `#ECEBE7` |
+| Light navigation | Neutral off-white | `#E6E5E0` |
+| Light panels | Neutral off-white | `#E6E5E0` |
+| Light raised surfaces | Soft white | `#F1F0EC` |
+| Light separators | Neutral gray | `#C2C1BA` |
+| Light popup / input borders | Stronger neutral gray | `#B5B4AD` |
 
-The dark interface separates the editor (`#121111`), activity rail/title bar (`#131211`), panels/tabs (`#141414`), and navigation/raised controls (`#181818`). White separators use alpha to define edges without turning the interface into a grid of bright lines. The light interface uses `#FCFCFC`, `#F4F4F2`, `#F6F6F4`, and `#FFFFFF` with neutral gray separators.
+The dark interface separates the editor (`#121111`), activity rail/title bar (`#131211`), panels/tabs (`#141414`), and navigation/raised controls (`#181818`). White separators use alpha to define edges without turning the interface into a grid of bright lines. The light interface uses `#ECEBE7`, `#E6E5E0`, and `#F1F0EC` to avoid a pure-white canvas. Primary text remains dark, selections use dark text on muted surfaces, and popup/control borders are stronger than passive separators.
 
 ### 2.2 Spectral palette
 

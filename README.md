@@ -30,10 +30,10 @@ IRIQODE pairs a layered neutral-black workspace with a clean neutral-light theme
 | Dark activity rail / title bar | <code>#131211</code> |
 | Dark panels / tabs | <code>#141414</code> |
 | Dark separators / neutral UI | <code>#FCFCFC</code> (alpha layered) |
-| Light editor | <code>#FCFCFC</code> |
-| Light navigation | <code>#F4F4F2</code> |
-| Light panels | <code>#F6F6F4</code> |
-| Light elevated controls | <code>#FFFFFF</code> |
+| Light editor | <code>#ECEBE7</code> |
+| Light navigation | <code>#E6E5E0</code> |
+| Light panels / secondary surfaces | <code>#E6E5E0</code> |
+| Light popups / elevated controls | <code>#F1F0EC</code> |
 
 The dark workbench uses four near-black surface levels instead of one continuous black plane. The light workbench uses neutral whites and grays. Spectral syntax mappings are identical in both.
 
@@ -44,7 +44,7 @@ The dark workbench uses four near-black surface levels instead of one continuous
 - **IRIQODE Dark** — neutral-black workbench with layered surfaces.
 - **IRIQODE Light** — neutral-white workbench with restrained gray surfaces.
 
-IRIQODE includes three selectable file/folder icon themes and one unchanged product icon theme, sourced from Nacre:
+IRIQODE includes three selectable file/folder icon themes and one unchanged product icon theme, sourced from Nacre. The Full Color set uses portable sRGB artwork and folder colors tuned to remain visible on both workbench backgrounds:
 
 - **IRIQODE File Icons — Full Color** — the existing file glyphs and purpose-colored folder bodies; embedded folder symbols retain their original multicolor artwork.
 - **IRIQODE File Icons — Dark Monochrome** — the same file/folder mappings and silhouettes in `#FCFCFC`, for dark workbenches.
@@ -57,7 +57,7 @@ Activate them from the Command Palette:
 - `Preferences: File Icon Theme` → choose **Full Color**, **Dark Monochrome**, or **Light Monochrome**.
 - `Preferences: Product Icon Theme` → **IRIQODE Product Icons** (unchanged).
 
-Pair **IRIQODE Dark** with Full Color or Dark Monochrome; pair **IRIQODE Light** with Light Monochrome. VS Code keeps color and file icon themes independently selectable.
+Pair **IRIQODE Dark** with Full Color or Dark Monochrome; pair **IRIQODE Light** with Full Color or Light Monochrome. VS Code keeps color and file icon themes independently selectable.
 
 The Nacre source is pinned as a Git submodule. The release workflow stages the icon assets into the VSIX; Nacre itself is never modified.
 

@@ -9,6 +9,11 @@ All notable project changes are documented here.
 - Refined IRIQODE Dark into visibly layered editor, navigation, activity rail, panel, and raised-control surfaces.
 - Preserved the existing TextMate and semantic syntax maps across both color themes.
 - Kept the product icon theme unchanged.
+- Normalized Display-P3 file-icon paint colors to portable sRGB without changing their original color identities.
+- Improved full-color folder contrast for both dark and light workbenches, including open-folder front panels.
+- Repaired missing expanded-folder mappings for special test and SQL folders.
+- Softened the light workbench to neutral off-white surfaces and corrected popup, terminal, selected-row, and section-header text contrast.
+- Strengthened dark popup/separator borders and explicitly defined selected text colors.
 
 ## [0.2.0] — 2026-12-01
 

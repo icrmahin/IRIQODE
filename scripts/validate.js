@@ -10,7 +10,29 @@ const checkAsset = (ownerFile, relativePath) => {
   assert(fs.existsSync(absolute), "Missing icon asset: " + relativePath + " (referenced by " + ownerFile + ")");
 };
 
+function luminance(hex) {
+  const value = hex.replace("#", "");
+  assert(/^[0-9a-f]{6}$/i.test(value), "Expected opaque six-digit color for contrast check: " + hex);
+  const channels = [0, 2, 4].map(index => parseInt(value.slice(index, index + 2), 16) / 255);
+  const linear = channels.map(channel => channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4));
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+function contrastRatio(foreground, background) {
+  const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+function assertReadable(theme, pairs, label) {
+  for (const [foregroundKey, backgroundKey] of pairs) {
+    const foreground = theme.colors[foregroundKey];
+    const background = theme.colors[backgroundKey];
+    assert(foreground && background, label + " contrast pair is missing: " + foregroundKey + " / " + backgroundKey);
+    const ratio = contrastRatio(foreground, background);
+    assert(ratio >= 4.5, label + " text contrast is below 4.5:1 for " + foregroundKey + " on " + backgroundKey + " (" + ratio.toFixed(2) + ":1)");
+  }
+}
+
 const manifest = readJson("package.json");
+assert(manifest.version === "0.3.0", "This maintenance build must remain version 0.3.0.");
 assert(manifest.icon === "assets/iriqode-icon.png", "Extension icon manifest path is missing.");
 const extensionIcon = fs.readFileSync(path.join(root, manifest.icon));
 assert(extensionIcon.subarray(0, 8).toString("hex") === "89504e470d0a1a0a", "Extension icon is not a valid PNG.");
@@ -34,29 +56,91 @@ assert(manifest.contributes.iconThemes.length === 3, "Expected exactly three fil
 assert(manifest.contributes?.productIconThemes?.some(item => item.id === "iriqode-product-icons"), "Product icon contribution is missing.");
 
 assert(darkTheme.type === "dark", "IRIQODE Dark must be a dark theme.");
-assert(darkTheme.colors?.["editor.background"] === "#121111", "Dark editor background must be #121111.");
-assert(darkTheme.colors?.["sideBar.background"] === "#181818", "Dark sidebar must be visually raised to #181818.");
+assert(darkTheme.colors?.["editor.background"] === "#121111", "Dark editor background must remain #121111.");
+assert(darkTheme.colors?.["sideBar.background"] === "#181818", "Dark sidebar must use #181818.");
 assert(darkTheme.colors?.["activityBar.background"] === "#131211", "Dark activity rail must use #131211.");
 assert(darkTheme.colors?.["panel.background"] === "#141414", "Dark panel must use #141414.");
-assert(darkTheme.colors?.["editorWidget.background"] === "#181818", "Dark elevated widgets must use #181818.");
-assert(darkTheme.colors?.["sideBar.border"] === "#FCFCFC1A", "Dark separators must use a restrained white alpha.");
+assert(darkTheme.colors?.["sideBar.border"] === "#FCFCFC3D", "Dark separators must have visible white-alpha contrast.");
+assert(darkTheme.colors?.["editor.selectionForeground"] === "#FCFCFC", "Dark editor selection text must be white.");
+assert(darkTheme.colors?.["editorSuggestWidget.selectedForeground"] === "#FCFCFC", "Dark completion selection text must be white.");
 assert(lightTheme.type === "light", "IRIQODE Light must be a light theme.");
-assert(lightTheme.colors?.["editor.background"] === "#FCFCFC", "Light editor background must be #FCFCFC.");
-assert(lightTheme.colors?.["sideBar.background"] === "#F4F4F2", "Light sidebar must use neutral off-white.");
-assert(lightTheme.colors?.["editor.foreground"] === "#181818", "Light editor foreground must be #181818.");
-assert(lightTheme.colors?.["sideBar.border"] === "#D9D9D5", "Light separators must use neutral gray.");
+assert(lightTheme.colors?.["editor.background"] === "#ECEBE7", "Light editor must use the softer off-white canvas.");
+assert(lightTheme.colors?.["sideBar.background"] === "#E6E5E0", "Light sidebar must use a layered neutral surface.");
+assert(lightTheme.colors?.["terminal.foreground"] === "#292925", "Light terminal foreground must be dark.");
+assert(lightTheme.colors?.["list.activeSelectionForeground"] === "#292925", "Light list selection text must be dark.");
+assert(lightTheme.colors?.["sideBarSectionHeader.foreground"] === "#3D3C37", "Light section-header text must be dark.");
+assert(lightTheme.colors?.["sideBarTitle.foreground"] === "#292925", "Light sidebar title must be dark.");
+assert(lightTheme.colors?.["editorSuggestWidget.selectedForeground"] === "#292925", "Light completion selection text must be dark.");
+assert(lightTheme.colors?.["menu.selectionForeground"] === "#292925", "Light menu selection text must be dark.");
+assert(lightTheme.colors?.["sideBar.border"] === "#C2C1BA", "Light separators must use neutral gray.");
+
+assertReadable(darkTheme, [
+  ["editor.foreground", "editor.background"],
+  ["terminal.foreground", "terminal.background"],
+  ["sideBar.foreground", "sideBar.background"],
+  ["sideBarSectionHeader.foreground", "sideBarSectionHeader.background"],
+  ["sideBarTitle.foreground", "sideBar.background"],
+  ["list.activeSelectionForeground", "list.activeSelectionBackground"],
+  ["list.inactiveSelectionForeground", "list.inactiveSelectionBackground"],
+  ["menu.foreground", "menu.background"],
+  ["menu.selectionForeground", "menu.selectionBackground"],
+  ["editorSuggestWidget.foreground", "editorSuggestWidget.background"],
+  ["editorSuggestWidget.selectedForeground", "editorSuggestWidget.selectedBackground"],
+  ["editorHoverWidget.foreground", "editorHoverWidget.background"],
+  ["notifications.foreground", "notifications.background"],
+  ["notificationCenterHeader.foreground", "notificationCenterHeader.background"],
+  ["quickInput.foreground", "quickInput.background"],
+  ["input.foreground", "input.background"],
+  ["dropdown.foreground", "dropdown.background"],
+  ["statusBar.foreground", "statusBar.background"],
+  ["titleBar.activeForeground", "titleBar.activeBackground"]
+], "IRIQODE Dark");
+assertReadable(lightTheme, [
+  ["editor.foreground", "editor.background"],
+  ["terminal.foreground", "terminal.background"],
+  ["sideBar.foreground", "sideBar.background"],
+  ["sideBarSectionHeader.foreground", "sideBarSectionHeader.background"],
+  ["sideBarTitle.foreground", "sideBar.background"],
+  ["list.activeSelectionForeground", "list.activeSelectionBackground"],
+  ["list.inactiveSelectionForeground", "list.inactiveSelectionBackground"],
+  ["list.highlightForeground", "sideBar.background"],
+  ["menu.foreground", "menu.background"],
+  ["menu.selectionForeground", "menu.selectionBackground"],
+  ["editorSuggestWidget.foreground", "editorSuggestWidget.background"],
+  ["editorSuggestWidget.selectedForeground", "editorSuggestWidget.selectedBackground"],
+  ["editorHoverWidget.foreground", "editorHoverWidget.background"],
+  ["notifications.foreground", "notifications.background"],
+  ["notificationCenterHeader.foreground", "notificationCenterHeader.background"],
+  ["quickInput.foreground", "quickInput.background"],
+  ["input.foreground", "input.background"],
+  ["dropdown.foreground", "dropdown.background"],
+  ["statusBar.foreground", "statusBar.background"],
+  ["titleBar.activeForeground", "titleBar.activeBackground"]
+], "IRIQODE Light");
+
 assert(JSON.stringify(darkTheme.tokenColors) === JSON.stringify(lightTheme.tokenColors), "TextMate syntax mappings changed between themes.");
 assert(JSON.stringify(darkTheme.semanticTokenColors) === JSON.stringify(lightTheme.semanticTokenColors), "Semantic syntax mappings changed between themes.");
 
-const iconThemes = [fullFileTheme, darkMonoTheme, lightMonoTheme];
-for (const theme of iconThemes) {
+const iconThemes = [
+  { theme: fullFileTheme, path: "themes/iriqode-file-icons.json" },
+  { theme: darkMonoTheme, path: "themes/iriqode-file-icons-monochrome.json" },
+  { theme: lightMonoTheme, path: "themes/iriqode-file-icons-light.json" }
+];
+for (const item of iconThemes) {
+  const theme = item.theme;
   assert(Object.keys(theme.iconDefinitions || {}).length >= 300, "File/folder icon definitions look incomplete: " + theme.name);
   for (const definition of Object.values(theme.iconDefinitions || {})) {
-    if (definition.iconPath) checkAsset("themes/" + (
-      theme === fullFileTheme ? "iriqode-file-icons.json" :
-      theme === darkMonoTheme ? "iriqode-file-icons-monochrome.json" :
-      "iriqode-file-icons-light.json"
-    ), definition.iconPath);
+    if (definition.iconPath) checkAsset(item.path, definition.iconPath);
+  }
+  for (const [folderName, definitionKey] of Object.entries(theme.folderNames || {})) {
+    assert(theme.iconDefinitions[definitionKey], "Unknown folder icon definition for " + folderName + ": " + definitionKey);
+    const openKey = definitionKey + "_open";
+    if (theme.iconDefinitions[openKey]) {
+      assert(theme.folderNamesExpanded?.[folderName] === openKey, "Expanded-folder mapping missing or inconsistent for " + folderName);
+    }
+  }
+  for (const [folderName, definitionKey] of Object.entries(theme.folderNamesExpanded || {})) {
+    assert(theme.iconDefinitions[definitionKey], "Unknown expanded-folder icon definition for " + folderName + ": " + definitionKey);
   }
 }
 const mappingCount = Object.keys(fullFileTheme.iconDefinitions || {}).length;
@@ -78,9 +162,19 @@ const collectSvgFiles = (directory) => {
   }
   return output;
 };
+const fullColorFiles = collectSvgFiles(path.join(root, "icons", "files"));
+assert(fullColorFiles.length >= 200, "Full-color file icon set is incomplete.");
+let p3Leftovers = 0;
+for (const svgPath of fullColorFiles) {
+  const svg = fs.readFileSync(svgPath, "utf8");
+  if (/color\s*\(\s*display-p3/i.test(svg)) p3Leftovers++;
+}
+assert(p3Leftovers === 0, "Display-P3 paint values remain in " + p3Leftovers + " full-color file icons.");
+
 const fullFolderSvgs = collectSvgFiles(path.join(root, "icons", "build", "main", "folders"));
 assert(fullFolderSvgs.length > 0, "Full-color folder artwork is missing.");
 const folderBodyColors = new Set();
+let openFolderCount = 0;
 for (const svgPath of fullFolderSvgs) {
   const svg = fs.readFileSync(svgPath, "utf8");
   const firstPath = svg.match(/<path\b[^>]*>/i);
@@ -88,29 +182,42 @@ for (const svgPath of fullFolderSvgs) {
   const fill = firstPath[0].match(/\bfill=["'](#[0-9a-f]{6})["']/i);
   assert(fill, "Folder body has no explicit color: " + path.relative(root, svgPath));
   folderBodyColors.add(fill[1].toUpperCase());
+  if (/open\.accent\.white\.svg$/i.test(svgPath)) {
+    openFolderCount++;
+    assert(!/\b(?:fill|stroke)=["'](?:#fff(?:fff)?|white)["']/i.test(svg), "White open-folder artwork remains background-dependent: " + path.relative(root, svgPath));
+  }
 }
-assert(folderBodyColors.size >= 6, "Expected purpose-based full-color folder bodies; found only " + folderBodyColors.size + ".");
+assert(folderBodyColors.size >= 10, "Purpose-colored folder bodies are incomplete; found " + folderBodyColors.size + ".");
+assert(openFolderCount >= 80, "Expected both filled and outlined open-folder assets.");
 
-const monoSets = [
+const monochromeSets = [
   { directory: path.join(root, "icons", "monochrome-dark", "files"), color: "#FCFCFC", label: "dark file" },
   { directory: path.join(root, "icons", "build", "monochrome-dark", "folders"), color: "#FCFCFC", label: "dark folder" },
   { directory: path.join(root, "icons", "monochrome-light", "files"), color: "#181818", label: "light file" },
   { directory: path.join(root, "icons", "build", "monochrome-light", "folders"), color: "#181818", label: "light folder" }
 ];
 let monochromeSvgCount = 0;
-for (const set of monoSets) {
+for (const set of monochromeSets) {
   const svgs = collectSvgFiles(set.directory);
   monochromeSvgCount += svgs.length;
   assert(svgs.length > 0, "Monochrome SVG collection is empty: " + set.label);
   for (const svgPath of svgs) {
     const svg = fs.readFileSync(svgPath, "utf8");
-    const hexColors = [...svg.matchAll(/#[0-9a-f]{3,8}\b/gi)].map(match => match[0].toUpperCase());
-    assert(hexColors.every(color => color === set.color), "Wrong SVG color in " + set.label + ": " + path.relative(root, svgPath));
-    assert(!/color\s*\(\s*display-p3|\b(?:rgba?|hsla?)\(/i.test(svg), "Non-hex color syntax in monochrome SVG: " + path.relative(root, svgPath));
+    assert(!/color\s*\(\s*display-p3|\b(?:rgba?|hsla?)\(/i.test(svg), "Non-sRGB color syntax in monochrome SVG: " + path.relative(root, svgPath));
+    const paints = [
+      ...[...svg.matchAll(/\b(?:fill|stroke|stop-color|flood-color|lighting-color|color)\s*=\s*(["'])(.*?)\1/gi)].map(match => match[2]),
+      ...[...svg.matchAll(/\b(?:fill|stroke|stop-color|flood-color|lighting-color|color)\s*:\s*([^;}"']+)/gi)].map(match => match[1].trim())
+    ];
+    for (const paint of paints) {
+      if (/^(none|url\(|currentColor|context-fill|context-stroke)/i.test(paint)) continue;
+      assert(paint.toUpperCase() === set.color, "Wrong paint color in " + set.label + ": " + paint + " (" + path.relative(root, svgPath) + ")");
+    }
   }
 }
-assert(monochromeSvgCount >= 200, "Dark and light monochrome artwork is incomplete.");
+assert(monochromeSvgCount >= 400, "Dark and light monochrome artwork is incomplete.");
 
-console.log("IRIQODE validation passed: two color themes, unchanged syntax maps, three file/folder icon themes, " +
-  monochromeSvgCount + " monochrome SVGs, " + mappingCount + " file/folder mappings and " +
+console.log("IRIQODE 0.3.0 validation passed: readable UI pairs in both themes, unchanged syntax maps, " +
+  folderBodyColors.size + " universal full-color folder shell colors, completed open-folder mappings, " +
+  openFolderCount + " light-safe open-folder SVGs, " + p3Leftovers + " Display-P3 leftovers, " +
+  monochromeSvgCount + " monochrome SVGs, " + mappingCount + " file/folder definitions and " +
   Object.keys(productTheme.iconDefinitions || {}).length + " product icon mappings.");
