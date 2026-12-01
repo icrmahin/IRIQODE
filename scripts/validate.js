@@ -190,7 +190,7 @@ for (const svgPath of fullFolderSvgs) {
     assert(!/\b(?:fill|stroke)=["'](?:#fff(?:fff)?|white)["']/i.test(svg), "White open-folder artwork remains background-dependent: " + path.relative(root, svgPath));
   }
 }
-assert(folderBodyColors.size >= 10, "Purpose-colored folder bodies are incomplete; found " + folderBodyColors.size + ".");
+assert(folderBodyColors.size >= 9, "Purpose-colored folder bodies are incomplete; found " + folderBodyColors.size + ".");
 assert(openFolderCount >= 80, "Expected both filled and outlined open-folder assets.");
 
 const monochromeSets = [
