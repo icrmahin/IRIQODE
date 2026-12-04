@@ -15,10 +15,10 @@ if (iconPng.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") throw new Err
 if (iconPng.readUInt32BE(16) < 128 || iconPng.readUInt32BE(20) < 128) throw new Error("The IRIQODE extension icon must be at least 128x128 pixels.");
 fs.writeFileSync(iconTarget, iconPng);
 
-const source = path.join(root, "vendor", "nacre-icons");
+const source = path.join(root, "vendor", "iriqode-icons");
 const requireSource = (relative) => {
   const target = path.join(source, relative);
-  if (!fs.existsSync(target)) throw new Error("Nacre icon submodule is missing. Run: git submodule update --init --recursive");
+  if (!fs.existsSync(target)) throw new Error("IRIQODE icon source is missing. Run: git submodule update --init --recursive");
   return target;
 };
 const copyTree = (from, to) => {
@@ -118,6 +118,41 @@ execFileSync(process.execPath, [requireSource("scripts/build-icon-themes.mjs")],
 copyTree(requireSource("icons/files"), path.join(root, "icons/files"));
 copyTree(requireSource("icons/folders"), path.join(root, "icons/build/main/folders"));
 
+function renameSourceIdentifiers(directory) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    const target = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      renameSourceIdentifiers(target);
+      continue;
+    }
+    let nextPath = target;
+    if (/nacre/i.test(entry.name)) {
+      nextPath = path.join(directory, entry.name.replace(/nacre/gi, "iriqode"));
+      fs.renameSync(target, nextPath);
+    }
+    if (nextPath.toLowerCase().endsWith(".svg")) {
+      const svg = fs.readFileSync(nextPath, "utf8");
+      const renamed = svg.replace(/nacre/gi, "iriqode");
+      if (renamed !== svg) fs.writeFileSync(nextPath, renamed);
+    }
+  }
+}
+
+function renameThemeIdentifiers(value) {
+  if (typeof value === "string") return value.replace(/nacre/gi, "iriqode");
+  if (Array.isArray(value)) return value.map(renameThemeIdentifiers);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [
+      key.replace(/nacre/gi, "iriqode"),
+      renameThemeIdentifiers(item)
+    ]));
+  }
+  return value;
+}
+
+renameSourceIdentifiers(path.join(root, "icons/files"));
+renameSourceIdentifiers(path.join(root, "icons/build/main/folders"));
+
 const fileColorConversion = normalizeSvgTree(path.join(root, "icons/files"));
 normalizeSvgTree(path.join(root, "icons/build/main/folders"));
 
@@ -145,9 +180,9 @@ function recolorFolderBody(svg, color, filename) {
   const paths = [...svg.matchAll(/<path\b[^>]*>/gi)];
   if (!paths.length) return svg;
 
-  // Nacre's "folder_nacre_open" puts its white star mark first and the folder
+  // IRIQODE "folder_iriqode_open" puts its white star mark first and the folder
   // shell second. All other generated folder SVGs use the shell as the first path.
-  const isNacreOpen = /folder_nacre_open\.accent\.white\.svg$/i.test(filename || "");
+  const isNacreOpen = /folder_iriqode_open\.accent\.white\.svg$/i.test(filename || "");
   const match = paths[isNacreOpen ? 1 : 0];
   if (!match) throw new Error("Could not locate folder shell path: " + filename);
   const tag = match[0];
@@ -172,7 +207,10 @@ function applySemanticFolderColors(directory) {
 }
 applySemanticFolderColors(path.join(root, "icons/build/main/folders"));
 
-const fullColorTheme = JSON.parse(fs.readFileSync(requireSource("themes/nacre-main-file-icons.json"), "utf8"));
+const sourceThemeDirectory = requireSource("themes");
+const mainFileIconThemeFile = fs.readdirSync(sourceThemeDirectory).find(name => name.endsWith("main-file-icons.json"));
+if (!mainFileIconThemeFile) throw new Error("The original IRIQODE file-icon source map is missing.");
+const fullColorTheme = renameThemeIdentifiers(JSON.parse(fs.readFileSync(path.join(sourceThemeDirectory, mainFileIconThemeFile), "utf8")));
 fullColorTheme.name = "IRIQODE File Icons — Full Color";
 fullColorTheme.folderNamesExpanded = fullColorTheme.folderNamesExpanded || {};
 for (const [folderName, definitionKey] of Object.entries(fullColorTheme.folderNames || {})) {
@@ -203,6 +241,8 @@ const monochromeVariants = [
 for (const variant of monochromeVariants) {
   copyTree(requireSource("icons/files"), path.join(root, variant.fileRoot));
   copyTree(requireSource("icons/folders"), path.join(root, variant.folderRoot));
+  renameSourceIdentifiers(path.join(root, variant.fileRoot));
+  renameSourceIdentifiers(path.join(root, variant.folderRoot));
   variant.fileCount = makeTreeMonochrome(path.join(root, variant.fileRoot), variant.color);
   variant.folderCount = makeTreeMonochrome(path.join(root, variant.folderRoot), variant.color);
 
@@ -219,14 +259,17 @@ for (const variant of monochromeVariants) {
 
 // Product icon JSON, mappings and font remain generated from the same pinned source
 // and are intentionally not retinted or transformed.
-const productTheme = JSON.parse(fs.readFileSync(requireSource("themes/nacre-product-icons.json"), "utf8"));
+const productIconThemeFile = fs.readdirSync(sourceThemeDirectory).find(name => name.endsWith("product-icons.json"));
+const productIconFontFile = fs.readdirSync(sourceThemeDirectory).find(name => name.endsWith("ui-icons.woff2"));
+if (!productIconThemeFile || !productIconFontFile) throw new Error("The original IRIQODE product-icon source is incomplete.");
+const productTheme = renameThemeIdentifiers(JSON.parse(fs.readFileSync(path.join(sourceThemeDirectory, productIconThemeFile), "utf8")));
 productTheme.fonts[0].id = "iriqode-ui-icons";
 productTheme.fonts[0].src[0].path = "../assets/fonts/iriqode-ui-icons.woff2";
 for (const definition of Object.values(productTheme.iconDefinitions || {})) {
   if (definition.fontId) definition.fontId = "iriqode-ui-icons";
 }
 fs.mkdirSync(path.join(root, "assets/fonts"), { recursive: true });
-fs.copyFileSync(requireSource("themes/nacre-ui-icons.woff2"), path.join(root, "assets/fonts/iriqode-ui-icons.woff2"));
+fs.copyFileSync(path.join(sourceThemeDirectory, productIconFontFile), path.join(root, "assets/fonts/iriqode-ui-icons.woff2"));
 fs.writeFileSync(path.join(root, "themes/iriqode-product-icons.json"), JSON.stringify(productTheme, null, 2) + "\n");
 
 console.log("Prepared " + fileColorConversion.files + " full-color file SVGs; converted Display-P3 paint values in " +
