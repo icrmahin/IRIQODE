@@ -173,7 +173,7 @@ All states—active, inactive, selected, focused, disabled, hovered, error, and 
 
 ### 5.1 Foundation and separation
 
-Nacre's existing file and product icon artwork is the visual foundation. IRIQODE must use **separate copied/adapted assets**. Do not modify the Nacre repository or its original assets.
+The original file and product icon artwork is the visual foundation. IRIQODE must use **separate copied/adapted assets**. Do not modify the the pinned icon source repository or its original assets.
 
 Before copying assets, inspect the source repository and confirm applicable licensing and attribution requirements.
 
@@ -190,7 +190,7 @@ Before copying assets, inspect the source repository and confirm applicable lice
 - Avoid unnecessary gradients, glow, and ornamental details.
 - Icons must remain legible at their actual VS Code display sizes.
 
-The initial visual concepts are direction references, not final production assets. Actual Nacre artwork must be inspected before the icon set is implemented.
+The initial visual concepts are direction references, not final production assets. Actual original icon artwork must be inspected before the icon set is implemented.
 
 ---
 
@@ -207,7 +207,7 @@ The design is ready for implementation review when:
 - Errors, warnings, and success states remain recognizable.
 - Icons are legible at small sizes and preserve file-type recognition.
 - Contrast is checked in the actual VS Code UI, not only in palette mockups.
-- IRIQODE can be installed and used independently of Nacre.
+- IRIQODE can be installed and used independently of the pinned icon source.
 
 ---
 
@@ -226,7 +226,7 @@ The design is ready for implementation review when:
 
 - [ ] Create the standalone VS Code theme extension.
 - [ ] Establish extension metadata, theme contribution, and project structure.
-- [ ] Keep all implementation and assets independent from Nacre.
+- [ ] Keep all implementation and assets independent from the pinned icon source.
 - [ ] Document asset provenance and licensing.
 
 ### Phase 2 — Theme implementation
@@ -239,7 +239,7 @@ The design is ready for implementation review when:
 
 ### Phase 3 — Icon implementation
 
-- [ ] Inspect Nacre's source icon assets and licensing.
+- [ ] Inspect the pinned source icon assets and licensing.
 - [ ] Copy approved assets into the IRIQODE project.
 - [ ] Adapt folder geometry and spectral variants.
 - [ ] Preserve recognizable file and product glyphs.
@@ -265,8 +265,8 @@ The design is ready for implementation review when:
 ## 8. Project boundaries
 
 - IRIQODE is a separate project and a separate VS Code extension.
-- Nacre remains unchanged.
-- Reuse of Nacre artwork means copying/adapting approved assets, not sharing a mutable implementation.
+- The original icon source remains unchanged.
+- Reuse of original icon artwork means copying/adapting approved assets, not sharing a mutable implementation.
 - No production code, theme JSON, or icon assets are considered complete yet.
 - The palette in this document is the initial specification and may be adjusted only through deliberate visual validation.
 
