@@ -113,7 +113,7 @@ function makeTreeMonochrome(directory, color) {
 
 execFileSync(process.execPath, [requireSource("scripts/build-icon-themes.mjs")], {
   cwd: source,
-  stdio: "inherit"
+  stdio: "ignore"
 });
 
 copyTree(requireSource("icons/files"), path.join(root, "icons/files"));
@@ -184,7 +184,7 @@ function recolorFolderBody(svg, color, filename) {
   // IRIQODE "folder_iriqode_open" puts its white star mark first and the folder
   // shell second. All other generated folder SVGs use the shell as the first path.
   const isIriqodeOpen = /folder_iriqode_open\.accent\.white\.svg$/i.test(filename || "");
-  const match = paths[isIRIQODEOpen ? 1 : 0];
+  const match = paths[isIriqodeOpen ? 1 : 0];
   if (!match) throw new Error("Could not locate folder shell path: " + filename);
   const tag = match[0];
   let updated;
