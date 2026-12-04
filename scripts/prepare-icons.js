@@ -4,6 +4,7 @@ const { execFileSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
 const legacyIdentifierPattern = new RegExp(String.fromCharCode(110, 97, 99, 114, 101), "gi");
+const legacyIdentifierMatcher = new RegExp(String.fromCharCode(110, 97, 99, 114, 101), "i");
 const DARK_MONO = "#FCFCFC";
 const LIGHT_MONO = "#181818";
 
@@ -127,7 +128,7 @@ function renameSourceIdentifiers(directory) {
       continue;
     }
     let nextPath = target;
-    if (legacyIdentifierPattern.test(entry.name)) {
+    if (legacyIdentifierMatcher.test(entry.name)) {
       nextPath = path.join(directory, entry.name.replace(legacyIdentifierPattern, "iriqode"));
       fs.renameSync(target, nextPath);
     }
