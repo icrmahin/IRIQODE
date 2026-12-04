@@ -44,7 +44,7 @@ The dark workbench uses four near-black surface levels instead of one continuous
 - **IRIQODE Dark** — neutral-black workbench with layered surfaces.
 - **IRIQODE Light** — neutral-white workbench with restrained gray surfaces.
 
-IRIQODE includes three selectable file/folder icon themes and one unchanged product icon theme, sourced from Nacre. The Full Color set uses portable sRGB artwork and folder colors tuned to remain visible on both workbench backgrounds:
+IRIQODE includes three selectable file/folder icon themes and one unchanged product icon theme, adapted into IRIQODE's own icon system. The Full Color set uses portable sRGB artwork and folder colors tuned to remain visible on both workbench backgrounds:
 
 - **IRIQODE File Icons — Full Color** — the existing file glyphs and purpose-colored folder bodies; embedded folder symbols retain their original multicolor artwork.
 - **IRIQODE File Icons — Dark Monochrome** — the same file/folder mappings and silhouettes in `#FCFCFC`, for dark workbenches.
@@ -59,7 +59,7 @@ Activate them from the Command Palette:
 
 Pair **IRIQODE Dark** with Full Color or Dark Monochrome; pair **IRIQODE Light** with Full Color or Light Monochrome. VS Code keeps color and file icon themes independently selectable.
 
-The Nacre source is pinned as a Git submodule. The release workflow stages the icon assets into the VSIX; Nacre itself is never modified.
+The original icon source is pinned read-only as a Git submodule. Its assets are copied and adapted into IRIQODE-owned icon themes before packaging.
 
 ## Installation
 
@@ -99,7 +99,7 @@ IRIQODE/
 ├── scripts/
 ├── themes/
 ├── vendor/
-│   └── nacre-icons/   # pinned Nacre icon source
+│   └── iriqode-icons/   # pinned IRIQODE icon source
 │   └── iriqode-color-theme.json
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -114,14 +114,14 @@ IRIQODE/
 - [x] Implement the initial workbench and syntax palette
 - [x] Add automated validation and VSIX packaging
 - [ ] Validate contrast and syntax in real VS Code projects
-- [x] Integrate Nacre file, folder, and product icon themes
+- [x] Integrate IRIQODE file, folder, and product icon themes
 - [ ] Review icon rendering in a clean VS Code profile
 - [ ] Capture final screenshots and prepare a release
 
 ## Project boundaries
 
-IRIQODE remains a separate extension. Nacre is consumed as a pinned, read-only submodule and is never modified. Its icon artwork and font retain their MIT attribution; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+IRIQODE remains a separate extension. The upstream icon source is consumed as a pinned, read-only submodule and is never modified. Its icon artwork and font retain their MIT attribution; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Licensing
 
-IRIQODE's original code remains all-rights-reserved under [LICENSE.md](LICENSE.md). The Nacre artwork and product icon font retain their MIT license and original copyright notice in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+IRIQODE's original code remains all-rights-reserved under [LICENSE.md](LICENSE.md). The third-party artwork and product icon font retain their MIT license and original copyright notice in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
