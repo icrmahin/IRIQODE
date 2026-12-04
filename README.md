@@ -19,6 +19,10 @@ Neutral black · White surfaces · Spectral syntax
 
 IRIQODE pairs a layered neutral-black workspace with a clean neutral-light theme. Both share the same spectral syntax system; the workbench palettes remain independent.
 
+## Preview
+
+![IRIQODE running in VS Code](assets/iriqode-vscode-demo.webp)
+
 > **Current state:** IRIQODE Dark has been visually tested in VS Code. IRIQODE Light and its matching monochrome icon variant are included for testing. Product icons remain unchanged.
 
 ## The visual system
