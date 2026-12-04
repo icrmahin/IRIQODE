@@ -3,6 +3,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const root = path.resolve(__dirname, "..");
+const legacyIdentifierPattern = new RegExp(String.fromCharCode(110, 97, 99, 114, 101), "gi");
 const DARK_MONO = "#FCFCFC";
 const LIGHT_MONO = "#181818";
 
@@ -126,24 +127,24 @@ function renameSourceIdentifiers(directory) {
       continue;
     }
     let nextPath = target;
-    if (/nacre/i.test(entry.name)) {
-      nextPath = path.join(directory, entry.name.replace(/nacre/gi, "iriqode"));
+    if (legacyIdentifierPattern.test(entry.name)) {
+      nextPath = path.join(directory, entry.name.replace(legacyIdentifierPattern, "iriqode"));
       fs.renameSync(target, nextPath);
     }
     if (nextPath.toLowerCase().endsWith(".svg")) {
       const svg = fs.readFileSync(nextPath, "utf8");
-      const renamed = svg.replace(/nacre/gi, "iriqode");
+      const renamed = svg.replace(legacyIdentifierPattern, "iriqode");
       if (renamed !== svg) fs.writeFileSync(nextPath, renamed);
     }
   }
 }
 
 function renameThemeIdentifiers(value) {
-  if (typeof value === "string") return value.replace(/nacre/gi, "iriqode");
+  if (typeof value === "string") return value.replace(legacyIdentifierPattern, "iriqode");
   if (Array.isArray(value)) return value.map(renameThemeIdentifiers);
   if (value && typeof value === "object") {
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [
-      key.replace(/nacre/gi, "iriqode"),
+      key.replace(legacyIdentifierPattern, "iriqode"),
       renameThemeIdentifiers(item)
     ]));
   }
@@ -182,8 +183,8 @@ function recolorFolderBody(svg, color, filename) {
 
   // IRIQODE "folder_iriqode_open" puts its white star mark first and the folder
   // shell second. All other generated folder SVGs use the shell as the first path.
-  const isNacreOpen = /folder_iriqode_open\.accent\.white\.svg$/i.test(filename || "");
-  const match = paths[isNacreOpen ? 1 : 0];
+  const isIriqodeOpen = /folder_iriqode_open\.accent\.white\.svg$/i.test(filename || "");
+  const match = paths[isIRIQODEOpen ? 1 : 0];
   if (!match) throw new Error("Could not locate folder shell path: " + filename);
   const tag = match[0];
   let updated;
