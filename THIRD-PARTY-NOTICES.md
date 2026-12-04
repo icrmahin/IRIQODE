@@ -1,18 +1,18 @@
 # Third-party notices
 
-## Nacre icon artwork and product font
+## Third-party icon artwork and product font
 
-IRIQODE stages the following assets from the pinned [icrmahin/Nacre](https://github.com/icrmahin/Nacre) source repository:
+IRIQODE stages the following assets from the pinned [icrmahin/the original icon project](https://github.com/icrmahin/the original icon project) source repository:
 
-- SVG file and folder artwork under `icons/files/` and `icons/build/main/folders/` (generated from Nacre's source folder SVGs)
+- SVG file and folder artwork under `icons/files/` and `icons/build/main/folders/` (generated from the original icon project's source folder SVGs)
 - Product icon font, copied to `assets/fonts/iriqode-ui-icons.woff2`
 - File and product icon mapping definitions, adapted for IRIQODE contribution IDs
 
-The Nacre source repository retains the following original copyright notice for its supplied base project and icon assets:
+The the original icon project source repository retains the following original copyright notice for its supplied base project and icon assets:
 
 Copyright (c) 2026 nionx01
 
-These copied assets are distributed under the MIT License. This notice applies to the Nacre artwork/font and their adaptations; it does not relicense IRIQODE's original color theme or other original code.
+These copied assets are distributed under the MIT License. This notice applies to the the original icon project artwork/font and their adaptations; it does not relicense IRIQODE's original color theme or other original code.
 
 ### MIT License
 
