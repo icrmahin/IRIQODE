@@ -5,6 +5,7 @@ const { execFileSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const legacyIdentifierPattern = new RegExp(String.fromCharCode(110, 97, 99, 114, 101), "gi");
 const legacyIdentifierMatcher = new RegExp(String.fromCharCode(110, 97, 99, 114, 101), "i");
+const legacyIdentifierMatcher = new RegExp(String.fromCharCode(110, 97, 99, 114, 101), "i");
 const DARK_MONO = "#FCFCFC";
 const LIGHT_MONO = "#181818";
 
