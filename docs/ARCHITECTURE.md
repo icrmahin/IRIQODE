@@ -9,9 +9,9 @@ IRIQODE is a standalone Visual Studio Code extension with two color themes and t
 - `themes/iriqode-light-color-theme.json` — light workbench colors with identical syntax mappings.
 - `themes/iriqode-file-icons*.json` — full-color, dark monochrome, and light monochrome file/folder mappings.
 - `themes/iriqode-product-icons.json` — unchanged product icon definitions.
-- `scripts/prepare-icons.js` — stages the pinned Nacre source, normalizes Display-P3 file-icon paint to sRGB, generates cross-surface full-color folders and both monochrome variants, completes expanded-folder mappings, and stages the product font.
+- `scripts/prepare-icons.js` — stages the pinned IRIQODE icon source source, normalizes Display-P3 file-icon paint to sRGB, generates cross-surface full-color folders and both monochrome variants, completes expanded-folder mappings, and stages the product font.
 - `scripts/validate.js` — validates theme contributions, contrast-critical UI pairs, syntax-map identity, icon mapping completeness, and SVG paint invariants.
-- `vendor/nacre-icons/` — pinned, read-only Nacre source submodule.
+- `vendor/iriqode-icons/` — pinned, read-only IRIQODE icon source source submodule.
 - `icons/` and `assets/fonts/` — generated package assets; intentionally not committed.
 - `.github/workflows/` — automated validation and VSIX packaging.
 
@@ -27,7 +27,7 @@ The full-color file/folder theme is designed to work on both dark and light work
 
 Dark Monochrome uses `#FCFCFC`; Light Monochrome uses `#181818`. Both preserve the original file/folder geometry and mappings. The product icon JSON, glyph mappings, and font are not retinted or redesigned.
 
-Nacre remains untouched. Its MIT license and original notice are retained in `THIRD-PARTY-NOTICES.md`.
+IRIQODE icon source remains untouched. Its MIT license and original notice are retained in `THIRD-PARTY-NOTICES.md`.
 
 ## Quality gates
 
